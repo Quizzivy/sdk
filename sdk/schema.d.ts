@@ -5068,8 +5068,10 @@ export interface paths {
          *
          *     Without `classId`, the first class of `classes` is used, by name. Without
          *     `termId`, the term that holds today, else the latest past term, else
-         *     every assignment (`term` null, "Tất cả học kỳ"). An archived class
-         *     still answers, read-only, though `classes` lists it no more.
+         *     every assignment (`term` null, "Tất cả học kỳ"). With `allTerms`,
+         *     every assignment whatever the terms, and the Final is renormalised
+         *     over all of them. An archived class still answers, read-only, though
+         *     `classes` lists it no more.
          */
         get: operations["getGradebook"];
         put?: never;
@@ -13116,6 +13118,13 @@ export interface components {
         };
     };
     parameters: {
+        /**
+         * @description Every published assignment that targets the class is a column,
+         *     whatever term holds its close ("Tất cả học kỳ"); `termId` is then
+         *     ignored and `term` is null. The Final is renormalised over all of
+         *     them.
+         */
+        GradebookAllTerms: boolean;
         /**
          * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
          *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
@@ -21707,6 +21716,13 @@ export interface operations {
                 /** @description One term. An unknown term answers 404. */
                 termId?: components["schemas"]["Uuid"];
                 /**
+                 * @description Every published assignment that targets the class is a column,
+                 *     whatever term holds its close ("Tất cả học kỳ"); `termId` is then
+                 *     ignored and `term` is null. The Final is renormalised over all of
+                 *     them.
+                 */
+                allTerms?: components["parameters"]["GradebookAllTerms"];
+                /**
                  * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
                  *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
                  *     lists: at this scale the teacher wants "trang 3 / 26" more than
@@ -21753,6 +21769,13 @@ export interface operations {
                 classId?: components["schemas"]["Uuid"];
                 /** @description One term, chosen as `getGradebook` chooses it when absent. */
                 termId?: components["schemas"]["Uuid"];
+                /**
+                 * @description Every published assignment that targets the class is a column,
+                 *     whatever term holds its close ("Tất cả học kỳ"); `termId` is then
+                 *     ignored and `term` is null. The Final is renormalised over all of
+                 *     them.
+                 */
+                allTerms?: components["parameters"]["GradebookAllTerms"];
                 comments?: boolean;
             };
             header?: never;
