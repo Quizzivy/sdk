@@ -34227,11 +34227,6 @@
             "in": "query",
             "name": "classId",
             "kind": "class"
-          },
-          {
-            "in": "query",
-            "name": "before",
-            "kind": "none"
           }
         ],
         "x-permission": "learning.take_tests",

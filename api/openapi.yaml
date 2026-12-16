@@ -19601,7 +19601,6 @@ paths:
       operationId: getStudentGrades
       x-resource:
         - { in: query, name: classId, kind: class }
-        - { in: query, name: before, kind: none }
       x-permission: learning.take_tests
       tags: [student-grades]
       summary: The student's grades
