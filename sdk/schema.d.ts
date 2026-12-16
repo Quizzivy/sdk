@@ -1517,8 +1517,8 @@ export interface paths {
         };
         /**
          * The staff Messages list
-         * @description Every class channel of a class the caller can read and that is not
-         *     archived, posted in or not, and the caller's direct threads, newest
+         * @description Every class channel of a class the caller teaches (an Admin's too,
+         *     Quizzivy/api#127) and that is not archived, posted in or not, and the caller's direct threads, newest
          *     activity first (a channel nobody has posted in sorts last, by name).
          *     A direct thread is readable by its two participants only; `scope.all`
          *     opens none (D17, DG-08).
@@ -1687,8 +1687,8 @@ export interface paths {
          *     Without `q` (the picker just opened) it lists by name; `q` matches
          *     the name, accent-insensitively (`duc` finds `Đức`). For students,
          *     one filter at most, the picker's four: none (all students);
-         *     `mine=true`, the students of any current class, not archived, in the
-         *     caller's class scope ("Students in my classes"); `classId`, the
+         *     `mine=true`, the students of any current class, not archived, that
+         *     the caller teaches, an Admin's too ("Students in my classes"); `classId`, the
          *     members of one class in the caller's class scope (one outside it
          *     answers 404, as an unknown one does); `inNoClass=true`, the students
          *     in no current class that is not archived. `mine=false` and
@@ -2516,7 +2516,9 @@ export interface paths {
          * @description Read-only queue of reachable submitted or timed_out papers' saved answers
          *     requiring manual grading with no manual score. Graded, voided, in-progress,
          *     missing saved answers and marked zero scores are excluded. Normal
-         *     AssignmentIDs and Papers reach apply; scope.all widens the existing read.
+         *     AssignmentIDs and Papers reach apply. Without assignmentId the queue holds
+         *     the classes the caller teaches, an Admin's too (Quizzivy/api#127);
+         *     with it, scope.all widens the read of that assignment.
          *     Filters apply before complete counts, grouping and the first 200 items.
          *     Groups order by their earliest known eligible submitted_at ascending,
          *     all-null groups last, then student UUID or assignment/question UUID tuple.
@@ -2832,7 +2834,8 @@ export interface paths {
         /**
          * Cross-assignment attempt list
          * @description Backs §8's dashboard rows — attempts awaiting grading, flagged attempts —
-         *     which spec §15 has no endpoint for. `status=submitted` and `flagged=true`
+         *     which spec §15 has no endpoint for. It lists the attempts of the
+         *     caller's own assignments, an Admin's too (Quizzivy/api#127). `status=submitted` and `flagged=true`
          *     each hit a partial index that stays near-empty (D-19).
          */
         get: operations["listAttempts"];
@@ -3126,7 +3129,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Backs the §8 students table. CSV import is P1 and deliberately not built (§16). */
+        /**
+         * @description Backs the §8 students table. Without `classId` it lists the students
+         *     the caller reaches as a teacher, an Admin's too (Quizzivy/api#127);
+         *     the Admin console's `listUsers` lists every account. CSV import is P1
+         *     and deliberately not built (§16).
+         */
         get: operations["listStudents"];
         put?: never;
         /**
@@ -4678,7 +4686,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description Classes, newest first. Paginated and searchable like every other list:
+         * @description Classes, newest first: the classes the caller teaches, an Admin's too
+         *     (Quizzivy/api#127; the Admin console's `listAllClasses` lists every
+         *     teacher's). Paginated and searchable like every other list:
          *     §1.3 promised single-digit classes, and a development database already
          *     holds over a hundred, which is what broke the class pickers.
          *
@@ -5024,7 +5034,7 @@ export interface paths {
         };
         /**
          * The caller's sessions and assignment events between two dates
-         * @description The sessions of the classes in the caller's class scope that start in
+         * @description The sessions of the classes the caller teaches, an Admin's too (Quizzivy/api#127) that start in
          *     the range, cancelled ones included, and the opening and closing of the
          *     assignments in their assignment scope that fall in it (`Calendar`).
          *     Occurrences are computed for the range; reading writes nothing.
@@ -5066,6 +5076,8 @@ export interface paths {
          *     weights and rounded to one decimal; missing and pending cells are left
          *     out (O-R9.1), and it is null when no graded cell has a weight above 0.
          *
+         *     `classes`, the tabs, are the classes the caller teaches, an Admin's too (Quizzivy/api#127),
+         *     and a class named by `classId` that the scope reaches joins them.
          *     Without `classId`, the first class of `classes` is used, by name. Without
          *     `termId`, the term that holds today, else the latest past term, else
          *     every assignment (`term` null, "Tất cả học kỳ"). With `allTerms`,
@@ -5092,7 +5104,7 @@ export interface paths {
         /**
          * Download a gradebook as CSV or Excel
          * @description The gradebook of one class (`scope=class`) or of every class in
-         *     `classes` (`scope=all`) for one term, as one file (T-R9.3). Its
+         *     `classes`, the classes the caller teaches, an Admin's too (Quizzivy/api#127) (`scope=all`), for one term, as one file (T-R9.3). Its
          *     columns are Student, Email, then one per assignment named
          *     "{title} ({category} · {weight}%)", then Final; with
          *     `comments=true` each assignment gains a "· comment" column holding the
@@ -5133,7 +5145,7 @@ export interface paths {
          * Reports over the caller's classes for a range
          * @description Four KPIs with their change against the previous period, a weekly
          *     average, skills and a watch list (R9, T-R9.4), over one class or,
-         *     without `classId`, every class in the caller's class scope. Weeks and
+         *     without `classId`, every class the caller teaches, an Admin's too (Quizzivy/api#127). Weeks and
          *     days are the caller's time zone (the profile preference, else
          *     `Asia/Ho_Chi_Minh`). Disabled students leave every figure.
          *
@@ -5171,8 +5183,8 @@ export interface paths {
         };
         /**
          * Sessions that have started, for the register
-         * @description Started, non-cancelled sessions of the classes in the caller's class
-         *     scope, newest first (`AttendanceSessionList`): a session counts as
+         * @description Started, non-cancelled sessions of the classes the caller teaches, an Admin's too (Quizzivy/api#127), or of the one class named by `classId`,
+         *     newest first (`AttendanceSessionList`): a session counts as
          *     started from its `startsAt`. `since` and `before` bound `startsAt`, and
          *     `marked` keeps the sessions with attendance or without. `limit=1`
          *     gives the latest one.
