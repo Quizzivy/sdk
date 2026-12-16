@@ -274,7 +274,7 @@ describe("listMessageRecipients", () => {
       "limit",
     ]);
     const text: string = finder.description.replace(/\s+/g, " ");
-    expect(text).toContain("`mine=true`, the students of any current class, not archived, in the caller's class scope");
+    expect(text).toContain("`mine=true`, the students of any current class, not archived, that the caller teaches, an Admin's too");
     expect(text).toContain("the members of one class in the caller's class scope");
     expect(text).toContain("`classId` and `mine` reach only classes in the caller's class scope");
     expect(text).not.toMatch(/only the caller's classes/);
