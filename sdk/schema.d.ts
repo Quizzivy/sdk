@@ -5066,7 +5066,7 @@ export interface paths {
          *     weights and rounded to one decimal; missing and pending cells are left
          *     out (O-R9.1), and it is null when no graded cell has a weight above 0.
          *
-         *     Without `classId`, the first class of `classes` is used. Without
+         *     Without `classId`, the first class of `classes` is used, by name. Without
          *     `termId`, the term that holds today, else the latest past term, else
          *     every assignment (`term` null, "Tất cả học kỳ"). An archived class
          *     still answers, read-only, though `classes` lists it no more.
@@ -10682,7 +10682,8 @@ export interface components {
         Gradebook: {
             /** @description The tabs, the caller's classes under their class scope, archived ones left out. */
             classes: components["schemas"]["InsightsClass"][];
-            class: {
+            /** @description The class shown, or null when the caller teaches no class; then `columns` and `items` are empty. */
+            class: null | {
                 id: components["schemas"]["Uuid"];
                 name: string;
                 /** @description An archived class is read-only. */
