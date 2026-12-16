@@ -10522,6 +10522,18 @@ export interface components {
              */
             minAwayMs: number;
         };
+        /**
+         * @description How the assignment counts in the gradebook (R9, T-R9.1, DG-93). The
+         *     weight is the source of truth; a category's share of a term is derived
+         *     from the weights of the term's assignments, never stored. A weight of 0
+         *     keeps the column visible and out of the Final. Every assignment made
+         *     before R9 reads `test`, 10.
+         */
+        GradebookSettings: {
+            /** @enum {string} */
+            category: "test" | "homework";
+            weight: number;
+        };
         Assignment: {
             id: components["schemas"]["Uuid"];
             testId: components["schemas"]["Uuid"];
@@ -10566,6 +10578,7 @@ export interface components {
              */
             durationMinutes: number;
             mode: components["schemas"]["AssignmentMode"];
+            gradebook: components["schemas"]["GradebookSettings"];
             maxAttempts: number;
             shuffleQuestions: boolean;
             shuffleOptions: boolean;
@@ -12546,6 +12559,13 @@ export interface components {
              *     open or once any attempt exists, as the time limit does.
              */
             mode?: components["schemas"]["AssignmentMode"];
+            /**
+             * @description Omitted, a create counts as `test` with weight 10 and a PATCH keeps
+             *     the stored values. Editable at any time, also while the assignment
+             *     is open or has attempts: it is not part of the "Test & timing" lock
+             *     (DG-65).
+             */
+            gradebook?: components["schemas"]["GradebookSettings"];
             /** @default 1 */
             maxAttempts: number;
             /**
