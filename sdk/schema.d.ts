@@ -5043,6 +5043,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/gradebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A class's gradebook for a term
+         * @description The weighted grades of one class for one term (R9, T-R9.2): its
+         *     columns are the published assignments that target the class and whose
+         *     `closesAt` falls in the term, ordered by `closesAt`; its rows are the
+         *     class's current, enabled members (`items`), a page at a time. Reading writes
+         *     nothing, and nothing here polls.
+         *
+         *     A cell holds the student's counted attempt: the best graded one
+         *     (`score_earned / score_total`, voided attempts never count). It is
+         *     `pending` when nothing is graded yet and a handed-in attempt waits for
+         *     grading, and `missing` when nothing is handed in. A row's `final` is
+         *     the weighted mean of its graded cells, renormalised over their
+         *     weights and rounded to one decimal; missing and pending cells are left
+         *     out (O-R9.1), and it is null when no graded cell has a weight above 0.
+         *
+         *     Without `classId`, the first class of `classes` is used, by name. Without
+         *     `termId`, the term that holds today, else the latest past term, else
+         *     every assignment (`term` null, "Tất cả học kỳ"). With `allTerms`,
+         *     every assignment whatever the terms, and the Final is renormalised
+         *     over all of them. An archived class still answers, read-only, though
+         *     `classes` lists it no more.
+         */
+        get: operations["getGradebook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/gradebook/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a gradebook as CSV or Excel
+         * @description The gradebook of one class (`scope=class`) or of every class in
+         *     `classes` (`scope=all`) for one term, as one file (T-R9.3). Its
+         *     columns are Student, Email, then one per assignment named
+         *     "{title} ({category} · {weight}%)", then Final; with
+         *     `comments=true` each assignment gains a "· comment" column holding the
+         *     counted attempt's teacher note. A cell is the graded percentage,
+         *     "Pending", or empty, as on the screen.
+         *
+         *     - `format=csv` and `scope=class`: one UTF-8 CSV with a byte-order mark.
+         *     - `format=csv` and `scope=all`: a ZIP holding one CSV per class.
+         *     - `format=xlsx`: one workbook, one sheet per class; percentages are
+         *       numeric cells.
+         *
+         *     Every text cell a spreadsheet would run as a formula (starting with
+         *     `=`, `+`, `-`, `@`, a tab or a carriage return) is escaped, in both
+         *     formats, and sheet names are cut to 31 characters without `[]:*?/\`.
+         *     More than 40 classes, 200 columns in a class or 20,000 cells in a
+         *     class answer `422 EXPORT_TOO_LARGE`, whose message points to the
+         *     per-class export. The file is named
+         *     `gradebook-{class or all}-{term}.{csv|zip|xlsx}` in ASCII, the
+         *     response is `no-store`, and a caller is limited to 10 files a minute.
+         */
+        get: operations["exportGradebook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reports over the caller's classes for a range
+         * @description Four KPIs with their change against the previous period, a weekly
+         *     average, skills and a watch list (R9, T-R9.4), over one class or,
+         *     without `classId`, every class in the caller's class scope. Weeks and
+         *     days are the caller's time zone (the profile preference, else
+         *     `Asia/Ho_Chi_Minh`). Disabled students leave every figure.
+         *
+         *     - `averageScore`: the mean percentage of the counted attempts handed
+         *       in during the range; its delta is in points.
+         *     - `completionRate`: of the (student, assignment) pairs whose effective
+         *       close falls in the range, the share handed in before that close.
+         *     - `activeStudents`: active students with activity in the last seven
+         *       days, over all active students. It ignores `range`.
+         *     - `attendance`: present and late over marked, over the sessions in
+         *       the range; null when no attendance was taken.
+         *
+         *     `range=term` is the term that holds today, compared with the term
+         *     before it (no delta when there is none); without a current term it
+         *     answers `422 NO_CURRENT_TERM`. The watch list holds one reason per
+         *     student, the most urgent first, at most ten rows: an average down by
+         *     10 points or more, two or more flagged attempts, two or more missed
+         *     assignments, then never signed in.
+         */
+        get: operations["getReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teacher/attendance/sessions": {
         parameters: {
             query?: never;
@@ -5425,6 +5544,40 @@ export interface paths {
          *     for the week; reading writes nothing.
          */
         get: operations["getStudentWeek"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The student's grades
+         * @description Grades (R9, T-R9.5): one item per assignment the student handed in,
+         *     newest first, with the average and the skills over the items whose
+         *     score the student may see now. It takes no student id, so it reads
+         *     the caller's own results only.
+         *
+         *     An item shows its score (`display: score`) only when the student's
+         *     result page would show it now: the assignment shows scores, and a
+         *     score released after the close is shown once the student's close has
+         *     passed. It then holds the best graded attempt. Otherwise it holds the
+         *     latest handed-in attempt, `display` is `pending` while a manual answer
+         *     waits and `submitted` after, and `score`, `max`, `percent` and `band`
+         *     are absent, so neither the average nor the chosen attempt reveals a
+         *     withheld score. Voided attempts never count.
+         *
+         *     Paged by a cursor: ask again with `before` set to `nextBefore`.
+         */
+        get: operations["getStudentGrades"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6730,7 +6883,7 @@ export interface components {
          *     be sent again.
          * @enum {string}
          */
-        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
+        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
         /**
          * @description Extracted so a response carrying the envelope AND something else can
          *     reference it without composing over a closed schema (issue #41).
@@ -10522,6 +10675,182 @@ export interface components {
              */
             minAwayMs: number;
         };
+        /** @description A class named on an R9 page, as a tab or a select shows it. */
+        InsightsClass: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+        };
+        /** @description One class's gradebook for one term (`getGradebook`). */
+        Gradebook: {
+            /** @description The tabs, the caller's classes under their class scope, archived ones left out. */
+            classes: components["schemas"]["InsightsClass"][];
+            /** @description The class shown, or null when the caller teaches no class; then `columns` and `items` are empty. */
+            class: null | {
+                id: components["schemas"]["Uuid"];
+                name: string;
+                /** @description An archived class is read-only. */
+                archived: boolean;
+            };
+            /** @description The term shown, or null for every assignment ("Tất cả học kỳ"). */
+            term: null | {
+                id: components["schemas"]["Uuid"];
+                name: components["schemas"]["TermName"];
+                startsOn: components["schemas"]["LocalDate"];
+                endsOn: components["schemas"]["LocalDate"];
+            };
+            /** @description Every term of the centre, newest first, for the term menu. Empty when none is set. */
+            terms: {
+                id: components["schemas"]["Uuid"];
+                name: components["schemas"]["TermName"];
+            }[];
+            /** @description Each category's share of the term's total weight, in percent with one decimal; both 0 when every weight is 0. */
+            categoryShares: {
+                test: number;
+                homework: number;
+            };
+            columns: components["schemas"]["GradebookColumn"][];
+            /** @description The page's rows, one per student, by name. */
+            items: components["schemas"]["GradebookRow"][];
+            page: number;
+            pageSize: number;
+            /** @description Rows over all pages. */
+            total: number;
+        };
+        GradebookColumn: {
+            assignmentId: components["schemas"]["Uuid"];
+            /** @description The assigned test's title. */
+            title: string;
+            /** @enum {string} */
+            category: "test" | "homework";
+            weight: number;
+            closesAt: components["schemas"]["Timestamp"];
+        };
+        GradebookRow: {
+            student: components["schemas"]["PersonRef"];
+            /** @description One per column, in the columns' order. */
+            cells: components["schemas"]["GradebookCell"][];
+            /** @description The weighted mean of the graded cells, renormalised, one decimal; null when no graded cell weighs above 0. */
+            final: number | null;
+        };
+        GradebookCell: {
+            assignmentId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            state: "graded" | "pending" | "missing";
+            /** @description One decimal; null unless graded. */
+            percent: number | null;
+            /** @description Null unless graded. */
+            score: number | null;
+            /** @description Null unless graded. */
+            max: number | null;
+            /**
+             * Format: uuid
+             * @description The counted attempt, or the one waiting when pending; null when missing.
+             */
+            attemptId: string | null;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** @description A handed-in attempt waits for grading, beside a graded one or alone. */
+            awaitingGrading: boolean;
+        };
+        ReportKpi: {
+            /** @description Percent with one decimal; null with nothing to count. */
+            value: number | null;
+            /** @description Points against the previous period; null without one. */
+            delta: number | null;
+        };
+        /** @description The Reports page (`getReports`). */
+        TeacherReport: {
+            range: {
+                from: components["schemas"]["LocalDate"];
+                to: components["schemas"]["LocalDate"];
+            };
+            /** @description The period the deltas compare with, or null. */
+            previous: null | {
+                from: components["schemas"]["LocalDate"];
+                to: components["schemas"]["LocalDate"];
+            };
+            kpis: {
+                averageScore: components["schemas"]["ReportKpi"];
+                completionRate: components["schemas"]["ReportKpi"];
+                activeStudents: {
+                    active: number;
+                    total: number;
+                    /** @description Students against seven days before. */
+                    delta: number | null;
+                };
+                /** @description Null when no attendance was taken in the range. */
+                attendance: null | {
+                    rate: number;
+                    sessions: number;
+                    delta: number | null;
+                };
+            };
+            /** @description One entry per week of the range, oldest first; a week is named by its Monday. */
+            weekly: {
+                /** @example 2026-W39 */
+                isoWeek: string;
+                from: components["schemas"]["LocalDate"];
+                average: number | null;
+            }[];
+            /** @description Earned over possible per skill of the counted attempts' answers; a skill without answers is left out. */
+            skills: {
+                skill: components["schemas"]["QuestionSkill"];
+                percent: number;
+                answers: number;
+            }[];
+            watchList: {
+                student: components["schemas"]["PersonRef"];
+                class: components["schemas"]["InsightsClass"];
+                /** @enum {string} */
+                reason: "average_dropped" | "flagged_attempts" | "missed_assignments" | "never_signed_in";
+                /** @description Points dropped, flagged attempts or missed assignments; 0 for never_signed_in. */
+                value: number;
+            }[];
+        };
+        /**
+         * @description The student's Grades (`getStudentGrades`). A separate projection from
+         *     the gradebook's: no teacher field can reach it.
+         */
+        StudentGrades: {
+            /** @description The student's classes that have results; the page shows tabs from two. */
+            classes: components["schemas"]["InsightsClass"][];
+            /** @description Over the items with `display` score only. */
+            average: number | null;
+            skills: {
+                skill: components["schemas"]["QuestionSkill"];
+                percent: number;
+            }[];
+            items: components["schemas"]["StudentGradeItem"][];
+            /** Format: date-time */
+            nextBefore: string | null;
+        };
+        /** @description One assignment's result. `score`, `max`, `percent` and `band` are present only with `display` score. */
+        StudentGradeItem: {
+            assignmentId: components["schemas"]["Uuid"];
+            attemptId: components["schemas"]["Uuid"];
+            title: string;
+            /** @description The class it was given through, or null when given to the student by name. */
+            class: null | components["schemas"]["InsightsClass"];
+            submittedAt: components["schemas"]["Timestamp"];
+            /** @enum {string} */
+            display: "score" | "pending" | "submitted";
+            score?: number;
+            max?: number;
+            percent?: number;
+            band?: components["schemas"]["Band"];
+        };
+        /**
+         * @description How the assignment counts in the gradebook (R9, T-R9.1, DG-93). The
+         *     weight is the source of truth; a category's share of a term is derived
+         *     from the weights of the term's assignments, never stored. A weight of 0
+         *     keeps the column visible and out of the Final. Every assignment made
+         *     before R9 reads `test`, 10.
+         */
+        GradebookSettings: {
+            /** @enum {string} */
+            category: "test" | "homework";
+            weight: number;
+        };
         Assignment: {
             id: components["schemas"]["Uuid"];
             testId: components["schemas"]["Uuid"];
@@ -10566,6 +10895,7 @@ export interface components {
              */
             durationMinutes: number;
             mode: components["schemas"]["AssignmentMode"];
+            gradebook: components["schemas"]["GradebookSettings"];
             maxAttempts: number;
             shuffleQuestions: boolean;
             shuffleOptions: boolean;
@@ -12546,6 +12876,13 @@ export interface components {
              *     open or once any attempt exists, as the time limit does.
              */
             mode?: components["schemas"]["AssignmentMode"];
+            /**
+             * @description Omitted, a create counts as `test` with weight 10 and a PATCH keeps
+             *     the stored values. Editable at any time, also while the assignment
+             *     is open or has attempts: it is not part of the "Test & timing" lock
+             *     (DG-65).
+             */
+            gradebook?: components["schemas"]["GradebookSettings"];
             /** @default 1 */
             maxAttempts: number;
             /**
@@ -12781,6 +13118,13 @@ export interface components {
         };
     };
     parameters: {
+        /**
+         * @description Every published assignment that targets the class is a column,
+         *     whatever term holds its close ("Tất cả học kỳ"); `termId` is then
+         *     ignored and `term` is null. The Final is renormalised over all of
+         *     them.
+         */
+        GradebookAllTerms: boolean;
         /**
          * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
          *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
@@ -21364,6 +21708,150 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getGradebook: {
+        parameters: {
+            query?: {
+                /** @description One class. A class outside the caller's class scope answers 404, as an unknown one does. */
+                classId?: components["schemas"]["Uuid"];
+                /** @description One term. An unknown term answers 404. */
+                termId?: components["schemas"]["Uuid"];
+                /**
+                 * @description Every published assignment that targets the class is a column,
+                 *     whatever term holds its close ("Tất cả học kỳ"); `termId` is then
+                 *     ignored and `term` is null. The Final is renormalised over all of
+                 *     them.
+                 */
+                allTerms?: components["parameters"]["GradebookAllTerms"];
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                /** @description Rows per page. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    exportGradebook: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+                /** @description `class` needs `classId` or takes the first class, as `getGradebook` does. */
+                scope?: "class" | "all";
+                /** @description One class. A class outside the caller's class scope answers 404, as an unknown one does. */
+                classId?: components["schemas"]["Uuid"];
+                /** @description One term, chosen as `getGradebook` chooses it when absent. */
+                termId?: components["schemas"]["Uuid"];
+                /**
+                 * @description Every published assignment that targets the class is a column,
+                 *     whatever term holds its close ("Tất cả học kỳ"); `termId` is then
+                 *     ignored and `term` is null. The Final is renormalised over all of
+                 *     them.
+                 */
+                allTerms?: components["parameters"]["GradebookAllTerms"];
+                comments?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="gradebook-….csv"`, `.zip` or `.xlsx`. */
+                    "Content-Disposition": string;
+                    /** @description `no-store`. */
+                    "Cache-Control": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/zip": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `EXPORT_TOO_LARGE` — past one of the caps; the message points to the per-class export. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getReports: {
+        parameters: {
+            query?: {
+                /** @description One class. A class outside the caller's class scope answers 404, as an unknown one does. */
+                classId?: components["schemas"]["Uuid"];
+                range?: "4w" | "8w" | "12w" | "term";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `NO_CURRENT_TERM` — `range=term` while no term holds today. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     listAttendanceSessions: {
         parameters: {
             query?: {
@@ -21919,6 +22407,36 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+        };
+    };
+    getStudentGrades: {
+        parameters: {
+            query?: {
+                /** @description One of the student's classes. Any other class answers 404, as an unknown one does. */
+                classId?: components["schemas"]["Uuid"];
+                /** @description Items handed in before this instant, exclusive. */
+                before?: components["schemas"]["Timestamp"];
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentGrades"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listMyAssignments: {
