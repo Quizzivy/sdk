@@ -213,6 +213,9 @@ export declare const OPERATIONS: {
   readonly "updateSessionSeries": { readonly method: "patch"; readonly path: "/teacher/session-series/{seriesId}" };
   readonly "endSessionSeries": { readonly method: "post"; readonly path: "/teacher/session-series/{seriesId}/end" };
   readonly "getCalendar": { readonly method: "get"; readonly path: "/teacher/calendar" };
+  readonly "getGradebook": { readonly method: "get"; readonly path: "/teacher/gradebook" };
+  readonly "exportGradebook": { readonly method: "get"; readonly path: "/teacher/gradebook/export" };
+  readonly "getReports": { readonly method: "get"; readonly path: "/teacher/reports" };
   readonly "listAttendanceSessions": { readonly method: "get"; readonly path: "/teacher/attendance/sessions" };
   readonly "generateAiQuestions": { readonly method: "post"; readonly path: "/teacher/ai/questions/generate" };
   readonly "checkTestWithAi": { readonly method: "post"; readonly path: "/teacher/ai/tests/{id}/check" };
@@ -228,6 +231,7 @@ export declare const OPERATIONS: {
   readonly "listMyClasses": { readonly method: "get"; readonly path: "/app/classes" };
   readonly "joinClass": { readonly method: "post"; readonly path: "/app/classes/join" };
   readonly "getStudentWeek": { readonly method: "get"; readonly path: "/app/week" };
+  readonly "getStudentGrades": { readonly method: "get"; readonly path: "/app/grades" };
   readonly "listMyAssignments": { readonly method: "get"; readonly path: "/app/assignments" };
   readonly "getMyAssignment": { readonly method: "get"; readonly path: "/app/assignments/{id}" };
   readonly "startOrResumeAttempt": { readonly method: "post"; readonly path: "/app/assignments/{id}/attempts" };
