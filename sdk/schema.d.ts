@@ -1859,8 +1859,10 @@ export interface paths {
          *     removed. The type comes from sniffing the content, never
          *     from the part's `Content-Type` or the extension: PDF, Word (DOCX or
          *     DOC), PNG, JPEG, MP3 or M4A. WebP is refused. An image's header must
-         *     declare at most 10000 × 10000 pixels; nothing is decoded further, and
-         *     the file is kept as it came. A Word file is never opened or
+         *     declare at most 10000 × 10000 pixels, and the file is kept as it
+         *     came. A PNG or JPEG is also decoded once, safely, to make its
+         *     `preview`; one that cannot be decoded within the server's limits is
+         *     still accepted, with `preview` null. A Word file is never opened or
          *     converted on the server, and one that carries macros is refused.
          *     `filename` is the part's name with any path dropped, at most 200
          *     characters, and ending in an extension of the sniffed type:
@@ -12139,11 +12141,30 @@ export interface components {
             id: components["schemas"]["Uuid"];
             filename: string;
             bytes: number;
+            /**
+             * @description The smaller copy of a picture that a thread shows in its bubble,
+             *     fetched with `variant=preview`. Null for a file that is not a
+             *     picture, for a picture the server could not decode safely, and
+             *     for a picture sent before previews existed until the backfill
+             *     reaches it; the client then shows the file as a chip.
+             */
+            preview: components["schemas"]["AttachmentPreview"] | null;
             /** @enum {string} */
             mimeType: "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "application/msword" | "image/png" | "image/jpeg" | "audio/mpeg" | "audio/mp4";
         };
+        /**
+         * @description A picture's preview: a JPEG of at most 640 pixels on its long side,
+         *     never larger than the picture, turned upright from its EXIF
+         *     orientation, in the picture's proportions, with nothing kept but the
+         *     pixels. Its size lets a thread reserve the bubble's box before the
+         *     picture loads.
+         */
+        AttachmentPreview: {
+            width: number;
+            height: number;
+        };
         AttachmentUrl: {
-            /** @description A presigned GET valid five minutes that downloads the file as an attachment under its filename, with its sniffed type. */
+            /** @description A presigned GET valid five minutes that downloads the file as an attachment under its filename, with its sniffed type; a preview is `image/jpeg`, under the filename with `-preview.jpg` in place of its extension. */
             url: string;
             expiresAt: components["schemas"]["Timestamp"];
         };
@@ -13152,6 +13173,12 @@ export interface components {
         Page: number;
         /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
         Query: string;
+        /**
+         * @description `original` is the file as it was sent. `preview` is a picture's
+         *     preview (`MessageAttachment.preview`); a file that has none answers
+         *     404, as for a missing id.
+         */
+        AttachmentVariant: "original" | "preview";
         IdPath: components["schemas"]["Uuid"];
     };
     requestBodies: never;
@@ -16587,7 +16614,14 @@ export interface operations {
     };
     getStaffMessageAttachmentUrl: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description `original` is the file as it was sent. `preview` is a picture's
+                 *     preview (`MessageAttachment.preview`); a file that has none answers
+                 *     404, as for a missing id.
+                 */
+                variant?: components["parameters"]["AttachmentVariant"];
+            };
             header?: never;
             path: {
                 id: components["parameters"]["IdPath"];
@@ -23101,7 +23135,14 @@ export interface operations {
     };
     getStudentMessageAttachmentUrl: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description `original` is the file as it was sent. `preview` is a picture's
+                 *     preview (`MessageAttachment.preview`); a file that has none answers
+                 *     404, as for a missing id.
+                 */
+                variant?: components["parameters"]["AttachmentVariant"];
+            };
             header?: never;
             path: {
                 id: components["parameters"]["IdPath"];
