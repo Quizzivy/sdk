@@ -24654,11 +24654,6 @@
             "in": "path",
             "name": "id",
             "kind": "attachment"
-          },
-          {
-            "in": "query",
-            "name": "variant",
-            "kind": "none"
           }
         ],
         "x-permission": "workspace.teacher",
@@ -35672,11 +35667,6 @@
             "in": "path",
             "name": "id",
             "kind": "attachment"
-          },
-          {
-            "in": "query",
-            "name": "variant",
-            "kind": "none"
           }
         ],
         "x-permission": "learning.take_tests",

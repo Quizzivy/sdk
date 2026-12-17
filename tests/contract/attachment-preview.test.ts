@@ -47,7 +47,7 @@ describe("MessageAttachment.preview", () => {
 
 describe("the variant of an attachment's URL", () => {
   it.each(["getStaffMessageAttachmentUrl", "getStudentMessageAttachmentUrl"])(
-    "%s takes variant, original or preview, original by default, outside the resource checks",
+    "%s takes variant, original or preview, original by default; only the id is a resource",
     (name) => {
       const found = op(name);
       const params = (found.op.parameters as Json[]).map((p) =>
@@ -59,7 +59,7 @@ describe("the variant of an attachment's URL", () => {
         required: false,
         schema: { type: "string", enum: ["original", "preview"], default: "original" },
       });
-      expect(found.op["x-resource"]).toContainEqual({ in: "query", name: "variant", kind: "none" });
+      expect(found.op["x-resource"]).toEqual([{ in: "path", name: "id", kind: "attachment" }]);
       expect(Object.keys(found.op.responses)).toEqual(["200", "400", "404"]);
     },
   );

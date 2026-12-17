@@ -13629,7 +13629,6 @@ paths:
       operationId: getStaffMessageAttachmentUrl
       x-resource:
         - { in: path, name: id, kind: attachment }
-        - { in: query, name: variant, kind: none }
       x-permission: workspace.teacher
       tags: [teacher-messages]
       summary: Mint the download URL of a message's file
@@ -20468,7 +20467,6 @@ paths:
       operationId: getStudentMessageAttachmentUrl
       x-resource:
         - { in: path, name: id, kind: attachment }
-        - { in: query, name: variant, kind: none }
       x-permission: learning.take_tests
       tags: [student-messages]
       summary: Mint the download URL of a message's file
