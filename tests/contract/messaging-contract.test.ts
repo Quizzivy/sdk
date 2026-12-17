@@ -330,7 +330,13 @@ describe("colleague threads", () => {
       id,
       sender: { id: other, name: "Lý Thanh Vân", avatarUrl: null, side: "staff" },
       body: null,
-      attachment: { id, filename: "de-thi.pdf", bytes: 1024, mimeType: "application/pdf" },
+      attachment: {
+        id,
+        filename: "de-thi.pdf",
+        bytes: 1024,
+        mimeType: "application/pdf",
+        preview: null,
+      },
       createdAt: "2026-11-24T03:00:00Z",
       mine: false,
     };
