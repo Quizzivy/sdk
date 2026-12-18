@@ -2247,7 +2247,7 @@ export interface paths {
         get: operations["listMedia"];
         put?: never;
         /**
-         * Upload an audio or image asset
+         * Upload an audio, image or video asset
          * @description Upload goes **through the backend** in v1 — volume is low, and the
          *     backend must validate anyway. Presigned direct-to-R2 is the P1
          *     optimisation, and the client contract will not change beyond this one
@@ -2255,9 +2255,15 @@ export interface paths {
          *
          *     The file part is streamed to disk and never held in memory.
          *     Audio is mp3 or m4a, at most 50 MB and 5 minutes; an image is png,
-         *     jpg or webp, at most 10 MB (`MediaAsset`'s `x-media-limits`).
-         *     Validation order is the audio size → magic bytes → the image size →
-         *     duration, so an oversized upload is cut off before anything is parsed.
+         *     jpg or webp, at most 10 MB; a video is mp4, at most 95 MB and 30
+         *     minutes (`MediaAsset`'s `x-media-limits`). An mp4 file is a video when
+         *     it has a picture track, and audio when it has none. Validation order is
+         *     the transport size → magic bytes → the size of the kind → duration, so
+         *     an oversized upload is cut off before anything is parsed.
+         *
+         *     An mp4 may take 15 minutes to arrive. One upload larger than audio may
+         *     be is taken at a time; another answers `429 UPLOAD_BUSY`.
+         *
          *     **Never trusts the `Content-Type` header or the file extension**
          *     (§11.1): the type comes from sniffing, and the duration from probing
          *     the container. An image's pixel size is read from its header; an image
@@ -2306,9 +2312,9 @@ export interface paths {
          *     nothing restores it, and `previous.url` is the chance to download it.
          *     Missing, foreign, deleted and already replaced IDs answer the same 404
          *     before multipart bytes are read, after routing, authentication and header validation.
-         *     Audio is mp3 or m4a, at most 50 MB and 5 minutes; an image is png,
-         *     jpg or webp, at most 10 MB (MediaAsset's x-media-limits). Identification
-         *     and streamed validation match uploadMedia; kind is checked before storage.
+         *     The types and limits are uploadMedia's (MediaAsset's x-media-limits), and
+         *     so are identification, streamed validation, the time an mp4 may take and
+         *     `429 UPLOAD_BUSY`; kind is checked before storage.
          *     Quota is the old owner's: the library with the new file in it, and the
          *     old file only while something still uses it, so a replacement that
          *     published versions hold needs room for both files. Every changed group
@@ -6897,7 +6903,7 @@ export interface components {
          *     be sent again.
          * @enum {string}
          */
-        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
+        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
         /**
          * @description Extracted so a response carrying the envelope AND something else can
          *     reference it without composing over a closed schema (issue #41).
@@ -7868,13 +7874,13 @@ export interface components {
         LibraryAsset: {
             id: components["schemas"]["Uuid"];
             /** @enum {string} */
-            kind: "image" | "audio";
+            kind: "image" | "audio" | "video";
             /** @description Short-lived signed URL (§11.2). */
             url: string;
             /** @enum {string} */
-            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp";
+            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
             bytes: number;
-            /** @description Audio only. */
+            /** @description Audio and video only. */
             durationMs?: number | null;
             originalFilename: string;
             createdAt: components["schemas"]["Timestamp"];
@@ -7887,11 +7893,11 @@ export interface components {
              * @description The default play limit stored with this audio, for a client to
              *     start a question's own limit from when it attaches the file; the
              *     server applies it to nothing. `0` is unlimited and `null` is not
-             *     set. Always `null` for an image.
+             *     set. Always `null` for an image or a video.
              */
             defaultMaxPlays: number | null;
             /**
-             * @description An image's width in pixels. `null` for audio, and for an image
+             * @description An image's width in pixels. `null` for audio and video, and for an image
              *     whose header could not be read; `width` and `height` are `null`
              *     together.
              */
@@ -7924,17 +7930,18 @@ export interface components {
             all: number;
             audio: number;
             image: number;
+            video: number;
             unused: number;
         };
         /**
          * @description What the caller's library holds, beside the quota an upload is
-         *     measured against. `audioBytes` and `imageBytes` are the files in the
-         *     library, whatever the search and the filters.
+         *     measured against. `audioBytes`, `imageBytes` and `videoBytes` are the
+         *     files in the library, whatever the search and the filters.
          *
-         *     A file that was replaced or deleted leaves those two figures but not
+         *     A file that was replaced or deleted leaves those three figures but not
          *     the quota while anything still uses it: a published test version, or
          *     content of another owner. `heldBytes` is those files, and the quota
-         *     check counts `audioBytes + imageBytes + heldBytes`.
+         *     check counts `audioBytes + imageBytes + videoBytes + heldBytes`.
          *
          *     Seven days after nothing uses a replaced or deleted file it is removed
          *     from storage for good. `pendingBytes` is the files waiting for that and
@@ -7951,6 +7958,8 @@ export interface components {
             audioBytes: number;
             /** Format: int64 */
             imageBytes: number;
+            /** Format: int64 */
+            videoBytes: number;
             /**
              * Format: int64
              * @description The most one owner's library may hold, as the deployment sets it.
@@ -9153,13 +9162,18 @@ export interface components {
             /** @description The test's time limit for the student, their override included; `null` for none. */
             durationMinutes: number | null;
         };
-        /** @enum {string} */
-        MediaKind: "image" | "audio";
+        /**
+         * @description `video` belongs to a course's video lesson and to nothing else: a
+         *     question, a question group and a word refuse one, so no test a student
+         *     takes carries it.
+         * @enum {string}
+         */
+        MediaKind: "image" | "audio" | "video";
         /**
          * @description A stored file as a question, a preview and a student's paper carry it.
          *     `x-media-limits` is what an upload may be (§11.1): audio of at most
-         *     `audioBytes` and `durationMs`, an image of at most `imageBytes`. The
-         *     server's constants and the web's pre-check are tested against it.
+         *     `audioBytes` and `durationMs`, an image of at most `imageBytes`, a
+         *     video of at most `videoBytes` and `videoDurationMs`. The server's constants and the web's pre-check are tested against it.
          */
         MediaAsset: {
             id: components["schemas"]["Uuid"];
@@ -9172,10 +9186,14 @@ export interface components {
              */
             url: string;
             /** @enum {string} */
-            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp";
-            /** @description At most `audioBytes` for audio, and `imageBytes` for an image. */
+            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
+            /** @description At most `audioBytes` for audio, `imageBytes` for an image and `videoBytes` for a video. */
             bytes: number;
-            /** @description Audio only, and always present for audio. Probed server-side (§11.1). */
+            /**
+             * @description Audio and video only, and always present for them: at most
+             *     `durationMs` for audio and `videoDurationMs` for a video. Probed
+             *     server-side (§11.1).
+             */
             durationMs?: number | null;
             originalFilename: string;
             createdAt: components["schemas"]["Timestamp"];
@@ -17455,7 +17473,8 @@ export interface operations {
                  * @description The default play limit to store with the audio, as
                  *     `LibraryAsset.defaultMaxPlays` reads it; `0` is unlimited. Left
                  *     out, none is set. Audio only: sent with a file that turns out to
-                 *     be an image, the upload is refused and nothing is stored.
+                 *     be an image or a video, the upload is refused and nothing is
+                 *     stored.
                  */
                 defaultMaxPlays?: number;
             };
@@ -17498,8 +17517,9 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TOO_LARGE` — over 50 MB, or an image over 10 MB (§11.1).
-             *     The message names the limit that was passed.
+             * @description `MEDIA_TOO_LARGE` — audio over 50 MB, an image over 10 MB or a
+             *     video over 95 MB (§11.1). The message names the limit that was
+             *     passed.
              */
             413: {
                 headers: {
@@ -17510,13 +17530,28 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TYPE_UNSUPPORTED` (not mp3/m4a — §11.1 and §17.3),
-             *     `MEDIA_TOO_LONG` (over 5 minutes), or `MEDIA_UNREADABLE` (sniffed
+             * @description `MEDIA_TYPE_UNSUPPORTED` (none of the types above — §11.1 and
+             *     §17.3), `MEDIA_TOO_LONG` (audio over 5 minutes, or a video over
+             *     30), or `MEDIA_UNREADABLE` (sniffed
              *     correctly but the duration could not be probed — rejected rather
              *     than stored with an unknown duration).
              */
             415: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description `UPLOAD_BUSY` — the server is taking another large video. Nothing
+             *     was stored; the same upload may be sent again after `Retry-After`.
+             */
+            429: {
+                headers: {
+                    /** @description Seconds until the caller may try again. */
+                    "Retry-After": number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17564,8 +17599,9 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TOO_LARGE` — over 50 MB, or an image over 10 MB (§11.1).
-             *     The message names the limit that was passed.
+             * @description `MEDIA_TOO_LARGE` — audio over 50 MB, an image over 10 MB or a
+             *     video over 95 MB (§11.1). The message names the limit that was
+             *     passed.
              */
             413: {
                 headers: {
@@ -17576,8 +17612,9 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TYPE_UNSUPPORTED` (not mp3/m4a — §11.1 and §17.3),
-             *     `MEDIA_TOO_LONG` (over 5 minutes), or `MEDIA_UNREADABLE` (sniffed
+             * @description `MEDIA_TYPE_UNSUPPORTED` (none of the types above — §11.1 and
+             *     §17.3), `MEDIA_TOO_LONG` (audio over 5 minutes, or a video over
+             *     30), or `MEDIA_UNREADABLE` (sniffed
              *     correctly but the duration could not be probed — rejected rather
              *     than stored with an unknown duration). `MEDIA_KIND_MISMATCH` means
              *     the identified file differs from the old asset's kind.
