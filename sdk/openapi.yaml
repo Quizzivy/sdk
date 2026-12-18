@@ -9701,14 +9701,14 @@ components:
           maxItems: 200
           items:
             type: object
-            required: [wordId, code]
+            required: [wordId, reason]
             additionalProperties: false
             properties:
               wordId: { $ref: '#/components/schemas/Uuid' }
-              code:
+              reason:
                 type: string
-                enum: [NOT_FOUND, WORD_EXISTS, WORD_LIST_FULL]
-                description: '`NOT_FOUND` — the list does not hold it. The other two are a move the target list refused.'
+                enum: [not_in_list, already_in_target, target_full]
+                description: '`not_in_list` — the list does not hold it. The other two are a move the target list refused.'
 
     # ---------------------------------------------------------- question sets
 

@@ -13077,10 +13077,10 @@ export interface components {
             failed: {
                 wordId: components["schemas"]["Uuid"];
                 /**
-                 * @description `NOT_FOUND` — the list does not hold it. The other two are a move the target list refused.
+                 * @description `not_in_list` — the list does not hold it. The other two are a move the target list refused.
                  * @enum {string}
                  */
-                code: "NOT_FOUND" | "WORD_EXISTS" | "WORD_LIST_FULL";
+                reason: "not_in_list" | "already_in_target" | "target_full";
             }[];
         };
         QuestionSetSummary: {
