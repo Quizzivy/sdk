@@ -1682,6 +1682,7 @@ export interface paths {
          * @description The active students of one of the caller's classes that have the list: those
          *     who have not practised this week first, then the one who practised longest
          *     ago, then by name.
+         *     `q` matches the student's name, and `total` counts the matches.
          */
         get: operations["listWordListStudents"];
         put?: never;
@@ -1881,6 +1882,7 @@ export interface paths {
          * How a class's students stand with a course
          * @description The active students of one of the caller's classes that have the course:
          *     those with a reason to look first, the most days first, then by name.
+         *     `q` matches the student's name, and `total` counts the matches.
          */
         get: operations["listCourseStudents"];
         put?: never;
@@ -13736,6 +13738,8 @@ export interface components {
             averageCompletion: number | null;
             access: components["schemas"]["ContentAccess"];
             owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the course. */
+            sharedWith: number;
             updatedAt: components["schemas"]["Timestamp"];
         };
         /** @description The caller's courses by status, before `status` and with `q`. */
@@ -13753,6 +13757,8 @@ export interface components {
             status: components["schemas"]["LearnStatus"];
             access: components["schemas"]["ContentAccess"];
             owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the course; 0 for a caller who is not its owner and holds no `scope.all`. */
+            sharedWith: number;
             units: components["schemas"]["CourseUnit"][];
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
@@ -14082,6 +14088,8 @@ export interface components {
             masteredPercent: number | null;
             access: components["schemas"]["ContentAccess"];
             owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the list. */
+            sharedWith: number;
             updatedAt: components["schemas"]["Timestamp"];
         };
         /** @description A teacher's list of words, which classes practise as flashcards. Its words are read with `listWords`. */
@@ -14093,6 +14101,8 @@ export interface components {
             wordCount: number;
             access: components["schemas"]["ContentAccess"];
             owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the list; 0 for a caller who is not its owner and holds no `scope.all`. */
+            sharedWith: number;
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
         };
@@ -14107,6 +14117,11 @@ export interface components {
              * @description The word's recording. A client reads the word with the browser's own voice when there is none.
              */
             audioAssetId: string | null;
+            /**
+             * @description The file of `audioAssetId`, for whoever can read the list, a shared one
+             *     included. `null` without a recording, and when the file can no longer be read.
+             */
+            audio: components["schemas"]["MediaAsset"] | null;
         };
         /**
          * @description A `Word` with how it is going with the active students of the caller's
@@ -14124,6 +14139,11 @@ export interface components {
              * @description The word's recording. A client reads the word with the browser's own voice when there is none.
              */
             audioAssetId: string | null;
+            /**
+             * @description The file of `audioAssetId`, for whoever can read the list, a shared one
+             *     included. `null` without a recording, and when the file can no longer be read.
+             */
+            audio: components["schemas"]["MediaAsset"] | null;
             knownPercent: number | null;
             band: components["schemas"]["WordBand"] | null;
         };
@@ -14145,6 +14165,15 @@ export interface components {
                 hard: number;
                 mastered: number;
             };
+            /**
+             * @description The word most of these students last graded `again`, and how many did.
+             *     The first in the list's order when several tie, and `null` when there is none.
+             */
+            hardestWord: {
+                id: components["schemas"]["Uuid"];
+                term: string;
+                forgottenBy: number;
+            } | null;
         };
         /**
          * @description A class of the caller's that has the list, with its own settings. The
@@ -18307,6 +18336,8 @@ export interface operations {
     listWordListStudents: {
         parameters: {
             query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
                 /** @description `false` keeps the students who have not practised this week, `true` the others. */
                 practised?: boolean;
                 /**
@@ -18714,6 +18745,8 @@ export interface operations {
     listCourseStudents: {
         parameters: {
             query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
                 /** @description `true` keeps the students with a reason, `false` the others. */
                 attention?: boolean;
                 /**

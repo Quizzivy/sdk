@@ -23,7 +23,7 @@ function op(operationId: string): Json {
 }
 
 const id = "0197e6a0-0000-7000-8000-000000000001";
-const word = { id, term: "customs", partOfSpeech: "noun", meaning: null, example: null, audioAssetId: null };
+const word = { id, term: "customs", partOfSpeech: "noun", meaning: null, example: null, audioAssetId: null, audio: null };
 
 describe("word lists", () => {
   it("asks for the students' permission wherever a student is named or counted alone", () => {
@@ -45,6 +45,29 @@ describe("word lists", () => {
     const settings = { class: { id, name: "IELTS 6.5" }, archived: false, newWordsPerDay: 10, dailyReminder: true };
     expect(inClass({ ...settings, students: null, practisedThisWeek: null, knownPercent: null })).toBe(true);
     expect(inClass({ ...settings, newWordsPerDay: 7, students: 1, practisedThisWeek: 0, knownPercent: 0 })).toBe(false);
+  });
+
+  it("carries a word's recording as a file to play, beside its id", () => {
+    const audio = {
+      id, kind: "audio", url: "https://files.example/customs.mp3", mimeType: "audio/mpeg", bytes: 2048, durationMs: 900,
+      originalFilename: "customs.mp3", createdAt: "2026-12-18T06:00:00Z",
+    };
+    for (const [name, rest] of [["Word", {}], ["WordRow", { knownPercent: null, band: null }]] as const) {
+      const valid = shape(name);
+      expect(valid({ ...word, ...rest, audioAssetId: id, audio })).toBe(true);
+      expect(valid({ ...word, ...rest, audioAssetId: id, audio: { id } })).toBe(false);
+    }
+  });
+
+  it("names the hardest word with how many forgot it, or no word at all", () => {
+    const stats = shape("WordListStats");
+    const counts = {
+      studentsAssigned: 24, studentsPractising: 20, masteredPercent: 54, wordCount: 28,
+      bands: { notStarted: 4, learning: 10, hard: 4, mastered: 10 },
+    };
+    expect(stats({ ...counts, hardestWord: null })).toBe(true);
+    expect(stats({ ...counts, hardestWord: { id, term: "round trip", forgottenBy: 7 } })).toBe(true);
+    expect(stats({ ...counts, hardestWord: { id, term: "round trip", forgottenBy: 0 } })).toBe(false);
   });
 
   it("answers a preview and an import with one shape", () => {
