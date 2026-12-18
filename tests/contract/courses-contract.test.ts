@@ -120,7 +120,8 @@ describe("courses", () => {
     const card = shape("CourseSummary");
     const course = {
       id, title: "IELTS Reading Foundations", level: "b1", status: "published", unitCount: 4, lessonCount: 24,
-      classes: [{ id: other, name: "IELTS 6.5" }], access: "owner", owner: { id, name: "Giau" }, updatedAt: "2026-12-18T06:00:00Z",
+      classes: [{ id: other, name: "IELTS 6.5" }], access: "owner", owner: { id, name: "Giau" }, sharedWith: 0,
+      updatedAt: "2026-12-18T06:00:00Z",
     };
     expect(card({ ...course, averageCompletion: null })).toBe(true);
     expect(card({ ...course, averageCompletion: 41 })).toBe(true);
