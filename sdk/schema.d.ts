@@ -1667,6 +1667,228 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The courses of the caller's own
+         * @description The courses the caller owns, most recently changed first. Courses other
+         *     teachers shared with the caller are in `listSharedWithMe`.
+         */
+        get: operations["listCourses"];
+        put?: never;
+        /**
+         * Make an empty course
+         * @description Made as a draft. Audited as `course.created`.
+         */
+        post: operations["createCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One course with its units and lessons
+         * @description A course its owner, a grantee or `scope.all` can read.
+         */
+        get: operations["getCourse"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a course
+         * @description Owner only. The course and its lessons leave every page. Refused while a
+         *     class has it. Audited as `course.deleted`.
+         */
+        delete: operations["deleteCourse"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a course's title, level or description
+         * @description For its owner or an edit grantee. Audited as `course.updated`.
+         */
+        patch: operations["updateCourse"];
+        trace?: never;
+    };
+    "/teacher/courses/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a course, and its finished lessons with it
+         * @description For its owner or an edit grantee. With `withFinishedDrafts` every draft
+         *     lesson whose `missing` is `null` is published too, all or nothing; the
+         *     others stay drafts. A published course stays published, so the same
+         *     request publishes lessons finished since. Audited as `course.published`,
+         *     and `course_lesson.published` for each lesson.
+         */
+        post: operations["publishCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put the units and lessons in order
+         * @description For its owner or an edit grantee. Orders the units, orders the lessons in
+         *     each, and moves lessons between units, all in one step. Every unit and
+         *     every lesson of the course is named exactly once. Audited as
+         *     `course.reordered`.
+         */
+        put: operations["saveCourseOutline"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a unit at the end
+         * @description For the course's owner or an edit grantee. Audited as `course_unit.created`.
+         */
+        post: operations["addCourseUnit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/units/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a unit with its lessons
+         * @description For the course's owner or an edit grantee. What students finished in those
+         *     lessons goes with them. Audited as `course_unit.deleted`.
+         */
+        delete: operations["deleteCourseUnit"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a unit's title or when it opens
+         * @description For the course's owner or an edit grantee. `releaseRule` and `releaseOn`
+         *     are checked together as they will be after the change; leaving `on_date`
+         *     clears the date. Audited as `course_unit.updated`.
+         */
+        patch: operations["updateCourseUnit"];
+        trace?: never;
+    };
+    "/teacher/units/{id}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a lesson at the end of a unit
+         * @description Made as a draft. For the course's owner or an edit grantee. Audited as `course_lesson.created`.
+         */
+        post: operations["addCourseLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One lesson
+         * @description A lesson of a course its owner, a grantee or `scope.all` can read.
+         */
+        get: operations["getCourseLesson"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a lesson
+         * @description For the course's owner or an edit grantee. What students finished goes with
+         *     it. Audited as `course_lesson.deleted`.
+         */
+        delete: operations["deleteCourseLesson"];
+        options?: never;
+        head?: never;
+        /**
+         * Change, publish, withdraw or move a lesson
+         * @description For the course's owner or an edit grantee. One request saves what it names
+         *     and applies `status`, all or nothing. A field the lesson's kind does not use
+         *     is a validation error.
+         *
+         *     - A file, in `mediaAssetId` or in `body`, must be one the caller can read and
+         *       of the kind's own type. One they cannot read answers as a missing one.
+         *     - `wordListId` and `testId` must belong to the course's owner, also when an
+         *       edit grantee saves.
+         *     - `unitId` moves the lesson to the end of another unit of the same course.
+         *
+         *     Audited as `course_lesson.updated`, and as `course_lesson.published` or
+         *     `course_lesson.unpublished` when `status` changes.
+         */
+        patch: operations["updateCourseLesson"];
+        trace?: never;
+    };
     "/teacher/directory/teachers": {
         parameters: {
             query?: never;
@@ -7274,7 +7496,7 @@ export interface components {
          *     be sent again.
          * @enum {string}
          */
-        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "WORD_EXISTS" | "WORD_LIST_IN_USE" | "WORD_LIST_FULL" | "WORD_IMPORT_FILE_UNREADABLE" | "WORD_IMPORT_EMPTY" | "WORD_IMPORT_TOO_LARGE" | "WORD_IMPORT_TOO_MANY_ROWS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
+        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "WORD_EXISTS" | "WORD_LIST_IN_USE" | "WORD_LIST_FULL" | "WORD_IMPORT_FILE_UNREADABLE" | "WORD_IMPORT_EMPTY" | "WORD_IMPORT_TOO_LARGE" | "WORD_IMPORT_TOO_MANY_ROWS" | "COURSE_ASSIGNED" | "COURSE_FULL" | "COURSE_HAS_NO_LESSON" | "LESSON_INCOMPLETE" | "LESSON_REFERENCE_NOT_OWNED" | "OUTLINE_MISMATCH" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
         /**
          * @description Extracted so a response carrying the envelope AND something else can
          *     reference it without composing over a closed schema (issue #41).
@@ -13074,6 +13296,144 @@ export interface components {
             test: number;
             questionSet: number;
         };
+        /**
+         * @description Whether students may see a course or a lesson. A lesson needs both its own and its course's to be `published`.
+         * @enum {string}
+         */
+        LearnStatus: "draft" | "published";
+        /**
+         * @description What a lesson is, fixed when it is made.
+         *
+         *     | Kind | Must hold to be published | May also hold |
+         *     |---|---|---|
+         *     | `reading` | `body` | |
+         *     | `video` | a video | `body` |
+         *     | `listening` | an audio file | `body` |
+         *     | `flashcards` | a word list | |
+         *     | `test` | a test | |
+         * @enum {string}
+         */
+        LessonKind: "reading" | "video" | "listening" | "flashcards" | "test";
+        /**
+         * @description What a lesson still needs before it can be published.
+         * @enum {string}
+         */
+        LessonMissing: "body" | "media" | "word_list" | "test";
+        /**
+         * @description When a unit opens for a class: with the course, when the unit before it
+         *     is finished, or on `releaseOn`. The lessons of an open unit open one
+         *     after another.
+         * @enum {string}
+         */
+        UnitReleaseRule: "open" | "after_previous" | "on_date";
+        /** @description A card on Courses. */
+        CourseSummary: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            status: components["schemas"]["LearnStatus"];
+            unitCount: number;
+            /** @description Every lesson, drafts included. */
+            lessonCount: number;
+            /** @description The caller's classes that have the course, by name. Another teacher's are not named. */
+            classes: components["schemas"]["PersonRef"][];
+            /**
+             * @description The average, over the active students of those classes, of the share of
+             *     the course's published lessons each has finished. `null` when no class
+             *     has the course, when those classes have no active student, when no lesson
+             *     is published, and for a caller without `people.students.read`.
+             */
+            averageCompletion: number | null;
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        /** @description The caller's courses by status, before `status` and with `q`. */
+        CourseCounts: {
+            all: number;
+            published: number;
+            draft: number;
+        };
+        /** @description A course with its units and lessons, in order. */
+        Course: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            description: string | null;
+            status: components["schemas"]["LearnStatus"];
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            units: components["schemas"]["CourseUnit"][];
+            createdAt: components["schemas"]["Timestamp"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        CourseUnit: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            releaseRule: components["schemas"]["UnitReleaseRule"];
+            /** @description Set exactly when `releaseRule` is `on_date`. Read in the centre's zone. */
+            releaseOn: components["schemas"]["LocalDate"] | null;
+            lessons: components["schemas"]["CourseLessonRow"][];
+        };
+        /** @description A lesson's line in its course. */
+        CourseLessonRow: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            status: components["schemas"]["LearnStatus"];
+            /** @description What the teacher set, or else the estimate. `null` when there is neither. */
+            minutes: number | null;
+            /** @description The words in a flashcards lesson's list; `null` for any other kind and without a list. */
+            wordCount: number | null;
+            /** @description The questions of a test lesson's current version; `null` for any other kind and without a test. */
+            questionCount: number | null;
+            /** @description What it lacks to be published, and `null` when it is finished. */
+            missing: components["schemas"]["LessonMissing"] | null;
+        };
+        /**
+         * @description A lesson as its teacher edits it. Of `media`, `wordList` and `test` only
+         *     the one its kind uses is ever set.
+         */
+        CourseLesson: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            status: components["schemas"]["LearnStatus"];
+            missing: components["schemas"]["LessonMissing"] | null;
+            /** @description The minutes the teacher set. `null` uses `estimatedMinutes`. */
+            minutes: number | null;
+            /**
+             * @description A reading's words at 200 a minute, or the length of the video or the
+             *     recording, rounded up. `null` for flashcards and tests, and while there
+             *     is nothing to measure.
+             */
+            estimatedMinutes: number | null;
+            body: components["schemas"]["SemanticContent"] | null;
+            /**
+             * @description The files `body` shows, signed for the editor, once each in the order
+             *     they appear. Absent when it shows none; a file that cannot be loaded is
+             *     left out.
+             */
+            contentAssets?: components["schemas"]["MediaAsset"][];
+            media: components["schemas"]["MediaAsset"] | null;
+            wordList: components["schemas"]["LessonWordList"] | null;
+            test: components["schemas"]["LessonTest"] | null;
+            course: components["schemas"]["PersonRef"];
+            unit: components["schemas"]["PersonRef"];
+            access: components["schemas"]["ContentAccess"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        LessonWordList: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            wordCount: number;
+        };
+        LessonTest: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            /** @description The questions of the test's current version. */
+            questionCount: number;
+        };
         /** @enum {string} */
         PartOfSpeech: "noun" | "verb" | "adjective" | "adverb" | "phrasal_verb";
         /**
@@ -13736,6 +14096,27 @@ export interface components {
          *     password sign-in off.
          */
         UserImportRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description `SHARE_READ_ONLY` — the caller holds a Can use grant on the course. */
+        CourseReadOnly: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description `COURSE_FULL` — a course holds at most 60 units and 500 lessons.
+         *     `details.limit` is `units` or `lessons`.
+         */
+        CourseFull: {
             headers: {
                 [name: string]: unknown;
             };
@@ -17297,6 +17678,485 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listCourses: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["LearnStatus"];
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["CourseSummary"][];
+                        counts: components["schemas"]["CourseCounts"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 160 characters after trimming. */
+                    title: string;
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description Trimmed; empty is none. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            /** @description `SHARE_OWNER_ONLY` — the caller holds a grant, not the course. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /**
+             * @description `COURSE_ASSIGNED`. `details.classes` names the classes the caller can
+             *     read as `PersonRef[]`, and `details.others` counts the rest.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    /** @description `null` removes it. */
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description `null` removes it. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    publishCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    withFinishedDrafts: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Published. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `COURSE_HAS_NO_LESSON` — no lesson would be published, so nothing is. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    saveCourseOutline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    units: {
+                        id: components["schemas"]["Uuid"];
+                        lessonIds: components["schemas"]["Uuid"][];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `OUTLINE_MISMATCH` — a unit or a lesson is missing, named twice, or not of this course. The client reads the course again. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    addCourseUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    releaseRule: components["schemas"]["UnitReleaseRule"];
+                    /** @description Needed with `on_date` and refused without it. */
+                    releaseOn?: components["schemas"]["LocalDate"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseUnit"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["CourseFull"];
+        };
+    };
+    deleteCourseUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCourseUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    releaseRule?: components["schemas"]["UnitReleaseRule"];
+                    releaseOn?: components["schemas"]["LocalDate"];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseUnit"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    kind: components["schemas"]["LessonKind"];
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["CourseFull"];
+        };
+    };
+    getCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    status?: components["schemas"]["LearnStatus"];
+                    /** @description `null` removes it. */
+                    body?: components["schemas"]["SemanticContent"] | null;
+                    /** @description `null` goes back to the estimate. */
+                    minutes?: number | null;
+                    /** @description `null` removes it. */
+                    mediaAssetId?: components["schemas"]["Uuid"] | null;
+                    /** @description `null` removes it. */
+                    wordListId?: components["schemas"]["Uuid"] | null;
+                    /** @description `null` removes it. */
+                    testId?: components["schemas"]["Uuid"] | null;
+                    unitId?: components["schemas"]["Uuid"];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `TEST_NOT_PUBLISHED` — the test has no published version. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description `LESSON_INCOMPLETE` — it would be published without what its kind
+             *     needs, and `details.missing` is the `LessonMissing`.
+             *     `LESSON_REFERENCE_NOT_OWNED` — the word list or the test is not the
+             *     course owner's, or does not exist; `details.field` names the field.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     searchTeacherDirectory: {
