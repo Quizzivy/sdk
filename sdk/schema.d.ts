@@ -1454,6 +1454,31 @@ export interface paths {
         patch: operations["updateWordList"];
         trace?: never;
     };
+    "/teacher/word-lists/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a copy of a word list the caller can read
+         * @description "Make a copy" (D4): a new list of the caller's with the same words, in
+         *     order. Recordings are shared by reference. Classes, what students have
+         *     practised and grants are not copied. The copy is named as
+         *     `duplicateTest` names its copies. Audited as `share.copied`.
+         */
+        post: operations["copyWordList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teacher/word-lists/{id}/import": {
         parameters: {
             query?: never;
@@ -1721,6 +1746,34 @@ export interface paths {
          * @description For its owner or an edit grantee. Audited as `course.updated`.
          */
         patch: operations["updateCourse"];
+        trace?: never;
+    };
+    "/teacher/courses/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a copy of a course the caller can read
+         * @description "Make a copy" (D4): a draft course of the caller's with the same units
+         *     and lessons, and a copy of every word list and test its lessons use, each
+         *     copied once. Files are shared by reference. Lessons keep their status,
+         *     except that a test lesson is a draft until its copied test, a draft too,
+         *     is published. Classes, progress and grants are not copied. The copies are
+         *     named as `duplicateTest` names its copies. Audited as `share.copied`, one
+         *     row for each copy.
+         */
+        post: operations["copyCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/teacher/courses/{id}/publish": {
@@ -2065,15 +2118,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Who has access to a test or a set
+         * Who has access to a test, a set, a word list or a course
          * @description The share dialog's "People with access". For the owner and
-         *     `scope.all`. `resourceId` names a test or a question set, as `kind`
-         *     says; the isolation suite runs it once per kind.
+         *     `scope.all`. `resourceId` names what `kind` says; the isolation suite runs it once per kind.
          */
         get: operations["listShares"];
         put?: never;
         /**
-         * Share a test or a set with colleagues
+         * Share a test, a set, a word list or a course with colleagues
          * @description For the owner and `scope.all`; a recipient never shares further (D4).
          *     Grants each recipient that qualifies and skips the others with a
          *     reason. With `notify`, each new recipient gets `content.shared` in
@@ -13425,7 +13477,8 @@ export interface components {
             latestId: string | null;
         };
         /**
-         * @description What the caller may do with a test or a question set (D4). `owner` is
+         * @description What the caller may do with a test, a question set, a word list or a
+         *     course (D4). `owner` is
          *     the content's owner, and anyone holding `scope.all`; `edit` and `use`
          *     are a share's two levels, Can edit and Can use. A client tells the
          *     owner from `owner.id`, never from this, because `scope.all` reads as
@@ -13443,6 +13496,11 @@ export interface components {
          *     A caller who cannot read the content gets `404`. A reader without the
          *     right gets `403` with `SHARE_READ_ONLY` (a use grant writing) or
          *     `SHARE_OWNER_ONLY` (an owner's action).
+         *
+         *     A caller who can read a course also reads, as `use`, the word lists of
+         *     its published flashcards lessons and the published versions of its
+         *     published lessons' tests, and may assign both. A test's draft stays
+         *     closed to them, as `404`.
          * @enum {string}
          */
         ContentAccess: "owner" | "edit" | "use";
@@ -13456,7 +13514,7 @@ export interface components {
          * @description What a share gives. Later releases add values; a client treats an unknown one as a row it cannot open.
          * @enum {string}
          */
-        ShareKind: "test" | "question_set";
+        ShareKind: "test" | "question_set" | "word_list" | "course";
         /**
          * @description Can use (read, assign, copy) or Can edit (also change and publish). See `ContentAccess`.
          * @enum {string}
@@ -13494,7 +13552,7 @@ export interface components {
         };
         ShareCreate: {
             kind: components["schemas"]["ShareKind"];
-            /** @description The test or the question set, as `kind` says. */
+            /** @description The test, question set, word list or course, as `kind` says. */
             resourceId: components["schemas"]["Uuid"];
             granteeIds: components["schemas"]["Uuid"][];
             access: components["schemas"]["ShareAccess"];
@@ -13534,12 +13592,12 @@ export interface components {
             shareId: components["schemas"]["Uuid"];
             kind: components["schemas"]["ShareKind"];
             resourceId: components["schemas"]["Uuid"];
-            /** @description The test's title or the set's name, read now. */
+            /** @description The title or the name of what is shared, read now. */
             name: string;
             owner: components["schemas"]["SharedWithMeOwner"];
             access: components["schemas"]["ShareAccess"];
             sharedAt: components["schemas"]["Timestamp"];
-            /** @description A question set's live questions; `null` for a test. */
+            /** @description A question set's live questions; `null` for any other kind. */
             questionCount: number | null;
         };
         /** @description Live grants to the caller per tab, before `kind` and with `q`. */
@@ -13547,6 +13605,8 @@ export interface components {
             all: number;
             test: number;
             questionSet: number;
+            wordList: number;
+            course: number;
         };
         /**
          * @description Whether students may see a course or a lesson. A lesson needs both its own and its course's to be `published`.
@@ -13693,6 +13753,11 @@ export interface components {
             name: string;
             wordCount: number;
         };
+        /**
+         * @description The test of a test lesson. One with no published version, as the copy of
+         *     a course has at first, has no question to count, and the lesson's
+         *     `missing` is `test` until it is published.
+         */
         LessonTest: {
             id: components["schemas"]["Uuid"];
             title: string;
@@ -17732,6 +17797,30 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    copyWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Copied. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     importWords: {
         parameters: {
             query?: never;
@@ -18363,6 +18452,30 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    copyCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Copied. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
         };
     };

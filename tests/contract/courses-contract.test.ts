@@ -39,7 +39,7 @@ describe("courses", () => {
       getCourseProgress: "people.students.read",
       listCourseStudents: "people.students.read",
     };
-    expect(ops).toHaveLength(21);
+    expect(ops).toHaveLength(22);
     for (const { op } of ops) {
       expect(op["x-permission"]).toBe(others[op.operationId] ?? "content.tests.write");
     }
