@@ -71,6 +71,7 @@ export declare const OPERATIONS: {
   readonly "getWordList": { readonly method: "get"; readonly path: "/teacher/word-lists/{id}" };
   readonly "deleteWordList": { readonly method: "delete"; readonly path: "/teacher/word-lists/{id}" };
   readonly "updateWordList": { readonly method: "patch"; readonly path: "/teacher/word-lists/{id}" };
+  readonly "copyWordList": { readonly method: "post"; readonly path: "/teacher/word-lists/{id}/copy" };
   readonly "importWords": { readonly method: "post"; readonly path: "/teacher/word-lists/{id}/import" };
   readonly "listWords": { readonly method: "get"; readonly path: "/teacher/word-lists/{id}/words" };
   readonly "addWord": { readonly method: "post"; readonly path: "/teacher/word-lists/{id}/words" };
@@ -88,6 +89,7 @@ export declare const OPERATIONS: {
   readonly "getCourse": { readonly method: "get"; readonly path: "/teacher/courses/{id}" };
   readonly "deleteCourse": { readonly method: "delete"; readonly path: "/teacher/courses/{id}" };
   readonly "updateCourse": { readonly method: "patch"; readonly path: "/teacher/courses/{id}" };
+  readonly "copyCourse": { readonly method: "post"; readonly path: "/teacher/courses/{id}/copy" };
   readonly "publishCourse": { readonly method: "post"; readonly path: "/teacher/courses/{id}/publish" };
   readonly "listCourseClasses": { readonly method: "get"; readonly path: "/teacher/courses/{id}/classes" };
   readonly "addCourseClasses": { readonly method: "post"; readonly path: "/teacher/courses/{id}/classes" };
