@@ -2600,7 +2600,7 @@ export interface paths {
          * Replace a library file without changing published versions
          * @description Creates a new immutable file of the same kind, retaining the old owner's
          *     display name and default play limit. Repoints that owner's editable
-         *     questions and bank or draft-owned groups atomically. Published versions,
+         *     questions, bank or draft-owned groups, words and lessons atomically. Published versions,
          *     other owners' rows and import review documents retain the old live file.
          *     The old file leaves the library but remains readable and bindable.
          *
@@ -2647,8 +2647,8 @@ export interface paths {
         /**
          * @description Soft-deletes an unreferenced asset: it leaves the library at once and
          *     its object is removed from storage seven days after nothing uses it,
-         *     which `deleteMedia` has just checked for published versions and
-         *     independent groups. Nothing restores it; the answer's `url` is the
+         *     which `deleteMedia` has just checked for published versions,
+         *     independent groups, words and lessons. Nothing restores it; the answer's `url` is the
          *     chance to download it. A file a live question outside any group still
          *     attaches keeps counting toward the quota (`listMedia`'s
          *     `usage.heldBytes`) and is removed seven days after that stops.
@@ -6291,7 +6291,8 @@ export interface paths {
          * Mint a short-lived signed URL
          * @description 10-minute signature, minted per request (§11.2). A student may only mint
          *     a URL for an asset reachable from an attempt they own — checked against
-         *     the version questions, not by asset id alone.
+         *     the version questions, not by asset id alone — or for the recording of
+         *     a word in a list one of their classes practises.
          *
          *     The client fetches this **before** enabling the play button, never inside
          *     the click handler: iOS Safari requires `.play()` to run synchronously in
@@ -8175,6 +8176,20 @@ export interface components {
              */
             testId?: string | null;
         };
+        /** @description A word whose recording is the file, with the list that holds it. */
+        ReferencingWord: {
+            id: components["schemas"]["Uuid"];
+            term: string;
+            listId: components["schemas"]["Uuid"];
+            listName: string;
+        };
+        /** @description A lesson that plays the file or shows it in its text, with its course. A draft lesson counts as a published one does. */
+        ReferencingLesson: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            courseId: components["schemas"]["Uuid"];
+            courseTitle: string;
+        };
         /**
          * @description What still references a row whose permanent delete answered
          *     `RESOURCE_REFERENCED`, carried as `details.referencedBy` by
@@ -8190,6 +8205,10 @@ export interface components {
         MediaReplacementCounts: {
             questions: number;
             groups: number;
+            /** @description Words of word lists that are not deleted. */
+            words: number;
+            /** @description Lessons of courses that are not deleted, each counted once. */
+            lessons: number;
         };
         MediaReplacement: {
             asset: components["schemas"]["LibraryAsset"];
@@ -8199,9 +8218,9 @@ export interface components {
              *     server from before files were kept for the tests that use them.
              */
             previous?: components["schemas"]["MediaRetirement"];
-            /** @description Distinct live question rows and groups actually changed; question rows differ from LibraryAsset.questionCount's derived usage. */
+            /** @description Distinct live question rows, groups, words and lessons actually changed; question rows differ from LibraryAsset.questionCount's derived usage. */
             repointed: components["schemas"]["MediaReplacementCounts"];
-            /** @description Other owners' live question rows and groups still using the old asset; excludes versions, import reviews and late same-owner bindings. */
+            /** @description Other owners' live question rows, groups, words and lessons still using the old asset; excludes versions, import reviews and late same-owner bindings. */
             left: components["schemas"]["MediaReplacementCounts"];
         };
         /**
@@ -8289,12 +8308,35 @@ export interface components {
              *     so the blocked-delete dialog can name them (A-07).
              */
             usedIn?: components["schemas"]["ReferencingTest"][];
+            /**
+             * @description How many words of word lists that are not deleted have the file as
+             *     their recording, whoever owns the list. Non-zero blocks delete.
+             */
+            wordCount: number;
+            /**
+             * @description How many lessons of courses that are not deleted play the file or
+             *     show it in their text, each counted once, whoever owns the course.
+             *     Non-zero blocks delete.
+             */
+            lessonCount: number;
+            /**
+             * @description The words behind `wordCount` in lists of the file's own owner, by
+             *     list name then term. Another owner's are only counted.
+             */
+            usedInWords: components["schemas"]["ReferencingWord"][];
+            /**
+             * @description The lessons behind `lessonCount` in courses of the file's own
+             *     owner, by course title then lesson title. Another owner's are only
+             *     counted.
+             */
+            usedInLessons: components["schemas"]["ReferencingLesson"][];
         };
         /**
          * @description How many files of the caller's library each tab holds for the CURRENT
          *     search, ignoring the `kind` and `unused` filters themselves, so that
          *     choosing a tab does not zero the others. `unused` counts the files
-         *     whose `questionCount` is zero.
+         *     that no live question, word or lesson uses: `questionCount`,
+         *     `wordCount` and `lessonCount` are all zero.
          */
         MediaFacets: {
             all: number;
@@ -18752,8 +18794,8 @@ export interface operations {
             query?: {
                 kind?: components["schemas"]["MediaKind"];
                 /**
-                 * @description `true` keeps only the files whose `questionCount` is zero. `false`
-                 *     is the same as leaving it out. A file that only a published
+                 * @description `true` keeps only the files whose `questionCount`, `wordCount` and
+                 *     `lessonCount` are all zero. `false` is the same as leaving it out. A file that only a published
                  *     version or an empty group still holds is unused here, and
                  *     `deleteMedia` still refuses it.
                  */
@@ -18999,12 +19041,14 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             /**
-             * @description `MEDIA_REFERENCED` — a published version or independent question group still uses it (§8, §15).
+             * @description `MEDIA_REFERENCED` — a published version, independent question group, word or lesson still uses it (§8, §15).
              *     `details.tests` names those versions as `ReferencingTest[]`,
              *     sorted by title then version (A-07). `details.groups` names protected
              *     draft/bank context as `ReferencingGroup[]`, sorted by title then ID.
-             *     `MEDIA_IN_USE_ELSEWHERE` — a live bank question or draft group of
-             *     another teacher uses it, through a copy or a share.
+             *     `details.words` names words as `ReferencingWord[]` and `details.lessons` lessons as `ReferencingLesson[]`;
+             *     each is absent when there are none.
+             *     `MEDIA_IN_USE_ELSEWHERE` — a live bank question, draft group, word or
+             *     lesson of another teacher uses it, through a copy or a share.
              *     `details.count` says how many; nothing of theirs is named.
              */
             409: {
