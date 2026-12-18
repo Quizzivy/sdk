@@ -22833,7 +22833,8 @@ paths:
         10-minute signature, minted per request (§11.2). A student may only mint
         a URL for an asset reachable from an attempt they own — checked against
         the version questions, not by asset id alone — or for the recording of
-        a word in a list one of their classes practises.
+        a word in a list one of their classes practises, or for what a lesson
+        open to them plays, shows or practises.
 
         The client fetches this **before** enabling the play button, never inside
         the click handler: iOS Safari requires `.play()` to run synchronously in

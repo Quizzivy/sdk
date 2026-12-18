@@ -40869,7 +40869,7 @@
           "take-test"
         ],
         "summary": "Mint a short-lived signed URL",
-        "description": "10-minute signature, minted per request (§11.2). A student may only mint\na URL for an asset reachable from an attempt they own — checked against\nthe version questions, not by asset id alone — or for the recording of\na word in a list one of their classes practises.\n\nThe client fetches this **before** enabling the play button, never inside\nthe click handler: iOS Safari requires `.play()` to run synchronously in\nthe gesture, so awaiting anything first would break playback (§11.3).\n",
+        "description": "10-minute signature, minted per request (§11.2). A student may only mint\na URL for an asset reachable from an attempt they own — checked against\nthe version questions, not by asset id alone — or for the recording of\na word in a list one of their classes practises, or for what a lesson\nopen to them plays, shows or practises.\n\nThe client fetches this **before** enabling the play button, never inside\nthe click handler: iOS Safari requires `.play()` to run synchronously in\nthe gesture, so awaiting anything first would break playback (§11.3).\n",
         "responses": {
           "200": {
             "description": "OK",
