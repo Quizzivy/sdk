@@ -1,6 +1,6 @@
 import Ajv from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { loadSpec, operations, type Json } from "@tests/support/openapi";
+import { loadSpec, operations, propertyNames, type Json } from "@tests/support/openapi";
 
 /**
  * R10's word lists (plan 80, T-R10.4). These pin what the server, the web and
@@ -32,7 +32,7 @@ describe("word lists", () => {
       .map(({ op }) => op.operationId);
     expect(asked.sort()).toEqual(["getWordListStats", "listWordListStudents"]);
     for (const { op } of ops) {
-      expect(["content.questions.write", "people.students.read"]).toContain(op["x-permission"]);
+      expect(["content.questions.write", "people.students.read", "teaching.assignments.write"]).toContain(op["x-permission"]);
     }
   });
 
@@ -63,5 +63,51 @@ describe("word lists", () => {
   it("has one operation for a list's page of words and a limit the deck's page uses", () => {
     const limit = op("listWords").parameters.find((p: Json) => p.name === "limit");
     expect(limit.schema.default).toBe(10);
+  });
+});
+
+describe("flashcards", () => {
+  const student = operations(spec).filter(({ op }) => op.tags?.includes("student-flashcards"));
+
+  it("changes a class's settings only where one class is named, and needs the right to assign", () => {
+    const writes = ops.filter(({ op }) => op["x-permission"] === "teaching.assignments.write");
+    expect(writes.map(({ op }) => op.operationId).sort()).toEqual([
+      "addWordListClasses",
+      "removeWordListClass",
+      "updateWordListClass",
+    ]);
+    for (const { path } of writes) expect(path).toContain("/word-lists/{id}/classes");
+  });
+
+  it("tells a student nothing about other students or the list's owner", () => {
+    expect(student.map(({ op }) => op.operationId).sort()).toEqual([
+      "getFlashcardSession",
+      "getFlashcards",
+      "reviewFlashcard",
+    ]);
+    for (const { op } of student) {
+      expect(op["x-permission"]).toBe("learning.take_tests");
+      const names = [...propertyNames(spec, op.responses["200"].content["application/json"].schema)];
+      for (const hidden of ["owner", "students", "knownPercent", "masteredPercent", "band", "access"]) {
+        expect(names).not.toContain(hidden);
+      }
+    }
+  });
+
+  it("never takes an interval from the client", () => {
+    const review = student.find(({ op }) => op.operationId === "reviewFlashcard")!.op;
+    const body = review.requestBody.content["application/json"].schema;
+    expect(Object.keys(body.properties).sort()).toEqual(["grade", "lessonId", "reviewId", "wordId"]);
+    expect(body.required).toEqual(["reviewId", "wordId", "grade"]);
+  });
+
+  it("splits today's words and gives the next day only as a day and a count", () => {
+    const home = shape("FlashcardsHome");
+    const week = Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-${14 + i}`, practised: i === 0 }));
+    const nothing = { dueToday: { total: 0, review: 0, new: 0 }, minutes: 0, lists: [], streak: { current: 1, week } };
+    expect(home({ ...nothing, nextDue: null })).toBe(true);
+    expect(home({ ...nothing, nextDue: { on: "2026-12-20", count: 4 } })).toBe(true);
+    expect(home({ ...nothing, nextDue: { on: "2026-12-20", count: 0 } })).toBe(false);
+    expect(home({ ...nothing, nextDue: null, streak: { current: 1, week: week.slice(1) } })).toBe(false);
   });
 });

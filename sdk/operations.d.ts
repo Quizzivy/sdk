@@ -79,6 +79,9 @@ export declare const OPERATIONS: {
   readonly "updateWord": { readonly method: "patch"; readonly path: "/teacher/words/{id}" };
   readonly "getWordListStats": { readonly method: "get"; readonly path: "/teacher/word-lists/{id}/stats" };
   readonly "listWordListClasses": { readonly method: "get"; readonly path: "/teacher/word-lists/{id}/classes" };
+  readonly "addWordListClasses": { readonly method: "post"; readonly path: "/teacher/word-lists/{id}/classes" };
+  readonly "removeWordListClass": { readonly method: "delete"; readonly path: "/teacher/word-lists/{id}/classes/{classId}" };
+  readonly "updateWordListClass": { readonly method: "patch"; readonly path: "/teacher/word-lists/{id}/classes/{classId}" };
   readonly "listWordListStudents": { readonly method: "get"; readonly path: "/teacher/word-lists/{id}/classes/{classId}/students" };
   readonly "searchTeacherDirectory": { readonly method: "get"; readonly path: "/teacher/directory/teachers" };
   readonly "listShares": { readonly method: "get"; readonly path: "/teacher/shares" };
@@ -257,6 +260,9 @@ export declare const OPERATIONS: {
   readonly "recordGroupAudioPlay": { readonly method: "post"; readonly path: "/app/attempts/{id}/group-audio-play" };
   readonly "submitAttempt": { readonly method: "post"; readonly path: "/app/attempts/{id}/submit" };
   readonly "getAttemptResult": { readonly method: "get"; readonly path: "/app/attempts/{id}/result" };
+  readonly "getFlashcards": { readonly method: "get"; readonly path: "/app/flashcards" };
+  readonly "getFlashcardSession": { readonly method: "get"; readonly path: "/app/flashcards/session" };
+  readonly "reviewFlashcard": { readonly method: "post"; readonly path: "/app/flashcards/reviews" };
   readonly "getMediaUrl": { readonly method: "get"; readonly path: "/app/media/{assetId}/url" };
   readonly "listStudentThreads": { readonly method: "get"; readonly path: "/app/messages/threads" };
   readonly "getStudentDirectThread": { readonly method: "get"; readonly path: "/app/messages/teachers/{teacherId}" };

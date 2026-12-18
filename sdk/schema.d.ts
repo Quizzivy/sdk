@@ -1599,11 +1599,47 @@ export interface paths {
          */
         get: operations["listWordListClasses"];
         put?: never;
-        post?: never;
+        /**
+         * Give a list to classes
+         * @description For anyone who can read the list, and for their own classes. Every class
+         *     named starts with the same settings. One that has the list already keeps its
+         *     own, and no other class changes. Either every class gets the list or none
+         *     does. Audited as `word_list.class_added`, once for each class that got it.
+         */
+        post: operations["addWordListClasses"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the list. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take a list away from one class
+         * @description Its students keep what they know of the words, and find it again if a class
+         *     of theirs gets the list later. Audited as `word_list.class_removed`.
+         */
+        delete: operations["removeWordListClass"];
+        options?: never;
+        head?: never;
+        /**
+         * Change how one class practises a list
+         * @description For that class alone. Audited as `word_list.class_updated`.
+         */
+        patch: operations["updateWordListClass"];
         trace?: never;
     };
     "/teacher/word-lists/{id}/classes/{classId}/students": {
@@ -6165,6 +6201,77 @@ export interface paths {
         get: operations["getAttemptResult"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/flashcards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the student has to practise
+         * @description Over the lists of the active classes the student is in. New words arrive at
+         *     the class's daily number, in the list's order. With one list in two classes
+         *     the larger number counts, not the sum. Words met before are never capped.
+         */
+        get: operations["getFlashcards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/flashcards/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cards to practise now
+         * @description At most 50, over every list of the student's unless one is named. Reading
+         *     writes nothing, so a card comes back until it is graded.
+         */
+        get: operations["getFlashcardSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/flashcards/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade a word
+         * @description The server works out when the word comes back; the client sends the grade
+         *     alone. The day counts as practised in the student's time zone.
+         *
+         *     `reviewId` is made by the client, one for each grade. Sending the same one
+         *     again answers as the first time and changes nothing, so a grade that may not
+         *     have arrived can be sent again.
+         *
+         *     With `lessonId`, the grade that leaves no word of the lesson's list ungraded
+         *     also completes the lesson.
+         */
+        post: operations["reviewFlashcard"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13084,6 +13191,95 @@ export interface components {
                 reason: "not_in_list" | "already_in_target" | "target_full";
             }[];
         };
+        /**
+         * @description A word as a student practises it. Nothing here tells what other students
+         *     know, whose list it is or who else has it.
+         */
+        Flashcard: {
+            wordId: components["schemas"]["Uuid"];
+            term: string;
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            meaning: string | null;
+            example: string | null;
+            /**
+             * Format: uuid
+             * @description The word's recording, for `getMediaUrl`. A client reads the word with the
+             *     browser's own voice when there is none.
+             */
+            audioAssetId: string | null;
+            /** @description The student has never graded it. */
+            isNew: boolean;
+            intervals: components["schemas"]["FlashcardIntervals"];
+        };
+        /**
+         * @description In how many days the card comes back after each grade. After `again` it
+         *     comes back within the session, a minute later.
+         */
+        FlashcardIntervals: {
+            hard: number;
+            good: number;
+            easy: number;
+        };
+        /**
+         * @description How well the student remembered the word.
+         * @enum {string}
+         */
+        FlashcardGrade: "again" | "hard" | "good" | "easy";
+        /**
+         * @description What the student has to practise, over the lists their active classes
+         *     have. A day is the student's own, in their time zone.
+         */
+        FlashcardsHome: {
+            dueToday: {
+                total: number;
+                /** @description Words met before that are due before the day ends. */
+                review: number;
+                /** @description What is left of today's new words. */
+                new: number;
+            };
+            /** @description About how long today's words take, at 20 seconds each. */
+            minutes: number;
+            /** @description The next day with words due. Set only when nothing is due today and some word will be. */
+            nextDue: {
+                on: components["schemas"]["LocalDate"];
+                count: number;
+            } | null;
+            /** @description One entry for each list of each class, by class and then by list. */
+            lists: components["schemas"]["FlashcardList"][];
+            streak: {
+                /** @description Days practised in a row, ending today or yesterday. */
+                current: number;
+                /** @description This week, Monday to Sunday. */
+                week: {
+                    date: components["schemas"]["LocalDate"];
+                    practised: boolean;
+                }[];
+            };
+        };
+        /** @description A list one of the student's classes has. A list two classes have is there twice with the same figures. */
+        FlashcardList: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            class: components["schemas"]["PersonRef"];
+            words: number;
+            /** @description The words whose interval is at least seven days and whose last grade was not `again`. */
+            known: number;
+            /** @description Today's words of this list, met and new together. */
+            due: number;
+        };
+        FlashcardSession: {
+            /** @description The words met before first, the longest due first; then the new ones in their list's order. */
+            cards: components["schemas"]["Flashcard"][];
+            /** @description Words to practise now that did not fit in `cards`. */
+            remaining: number;
+        };
+        /** @description When a graded word comes back. */
+        FlashcardReviewed: {
+            dueAt: components["schemas"]["Timestamp"];
+            /** @description 0 after `again`. */
+            intervalDays: number;
+            known: boolean;
+        };
         QuestionSetSummary: {
             id: components["schemas"]["Uuid"];
             name: string;
@@ -16898,6 +17094,111 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addWordListClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    classIds: components["schemas"]["Uuid"][];
+                    /** @enum {integer} */
+                    newWordsPerDay: 5 | 10 | 15 | 20;
+                    dailyReminder: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The named classes as they now are with the list, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["WordListClass"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `CLASS_ARCHIVED` — one of the classes is archived; restore it first. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removeWordListClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the list. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWordListClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the list. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {integer} */
+                    newWordsPerDay?: 5 | 10 | 15 | 20;
+                    dailyReminder?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordListClass"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
@@ -23971,6 +24272,87 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+        };
+    };
+    getFlashcards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardsHome"];
+                };
+            };
+        };
+    };
+    getFlashcardSession: {
+        parameters: {
+            query?: {
+                /** @description This list alone. 404 unless a class of the student's has it. */
+                listId?: components["schemas"]["Uuid"];
+                /**
+                 * @description The list of a flashcards lesson that is open to the student. The daily
+                 *     number of new words does not hold there. Not together with `listId`.
+                 */
+                lessonId?: components["schemas"]["Uuid"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    reviewFlashcard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reviewId: components["schemas"]["Uuid"];
+                    wordId: components["schemas"]["Uuid"];
+                    grade: components["schemas"]["FlashcardGrade"];
+                    lessonId?: components["schemas"]["Uuid"];
+                };
+            };
+        };
+        responses: {
+            /** @description Graded, now or the first time this `reviewId` came. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardReviewed"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
         };
     };
     getMediaUrl: {
