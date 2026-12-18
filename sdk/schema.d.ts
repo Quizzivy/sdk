@@ -1595,7 +1595,7 @@ export interface paths {
         };
         /**
          * The caller's classes that have a list
-         * @description By name. Other teachers' classes are not here.
+         * @description By name, archived classes last. Other teachers' classes are not here.
          */
         get: operations["listWordListClasses"];
         put?: never;
@@ -1758,7 +1758,11 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * The caller's classes that have a course
+         * @description By name, archived ones last. Other teachers' classes are not here.
+         */
+        get: operations["listCourseClasses"];
         put?: never;
         /**
          * Give a course to classes
@@ -1808,6 +1812,75 @@ export interface paths {
          *     the class has already been let into. Audited as `course.class_updated`.
          */
         patch: operations["updateCourseClass"];
+        trace?: never;
+    };
+    "/teacher/courses/{id}/classes/{classId}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a class's students stand with a course
+         * @description The active students of one of the caller's classes that have the course:
+         *     those with a reason to look first, the most days first, then by name.
+         */
+        get: operations["listCourseStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a course is going
+         * @description For a course the caller can read, over the caller's own active classes.
+         */
+        get: operations["getCourseProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A course as a student finds it
+         * @description For anyone who can read the course, published or not. Its draft lessons
+         *     are left out.
+         */
+        get: operations["previewCourse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/teacher/courses/{id}/outline": {
@@ -6562,6 +6635,99 @@ export interface paths {
          *     also completes the lesson.
          */
         post: operations["reviewFlashcard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The student's courses
+         * @description The published courses of their active classes: those with lessons left
+         *     first, then by title.
+         */
+        get: operations["listStudentCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/courses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One course, and what of it is open
+         * @description What has opened to a student stays open: a lesson published later, or a
+         *     start day moved later, closes nothing they had reached. 404 unless an
+         *     active class of theirs has the course and it is published.
+         */
+        get: operations["getStudentCourse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One lesson
+         * @description Reading it changes nothing. 404 for a draft and for a lesson of a course
+         *     that `getStudentCourse` does not give the student.
+         */
+        get: operations["getStudentLesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/lessons/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a lesson as done
+         * @description For a reading, a video or a recording; any other kind answers 400. A
+         *     flashcards lesson is done when each of its words has been graded once, and
+         *     a test lesson when the test is handed in. Doing it again changes nothing
+         *     and answers the same. Nothing takes it back.
+         */
+        post: operations["completeLesson"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13533,6 +13699,230 @@ export interface components {
             questionCount: number;
         };
         /** @enum {string} */
+        UnitState: "done" | "open" | "locked";
+        /**
+         * @description `current` is the first open lesson of the course that is not done, and at
+         *     most one lesson is it. `available` is any other open lesson not done yet.
+         * @enum {string}
+         */
+        LessonState: "done" | "current" | "available" | "locked";
+        /**
+         * @description What holds a unit back: the unit before it, a day, or the class's pace.
+         * @enum {string}
+         */
+        UnitLockReason: "after_unit" | "on_date" | "pace";
+        /**
+         * @description A course one of the student's active classes has, as Learn shows it. A
+         *     course two of their classes have is there once, with the class that
+         *     starts it first.
+         */
+        StudentCourseCard: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            class: components["schemas"]["PersonRef"];
+            level: components["schemas"]["QuestionLevel"] | null;
+            /** @description Published lessons the student has finished. */
+            done: number;
+            /** @description The course's published lessons. */
+            total: number;
+            /** @description The `current` lesson, and `null` when every open lesson is done or none is open yet. */
+            upNext: {
+                lessonId: components["schemas"]["Uuid"];
+                lessonTitle: string;
+                unitNo: number;
+                unitTitle: string;
+                lessonNo: number;
+                lessonsInUnit: number;
+            } | null;
+        };
+        /**
+         * @description A course as the student sees it. Drafts are not in it, nor is a unit with
+         *     no published lesson, and neither is counted in any number.
+         */
+        StudentCourse: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            class: components["schemas"]["PersonRef"];
+            /** @description The class's teacher. */
+            teacherName: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            done: number;
+            total: number;
+            units: components["schemas"]["StudentCourseUnit"][];
+        };
+        StudentCourseUnit: {
+            id: components["schemas"]["Uuid"];
+            /** @description Its place among the units the student sees, from 1. */
+            no: number;
+            title: string;
+            state: components["schemas"]["UnitState"];
+            /** @description Set exactly while the unit is `locked`. `after_unit` is the unit numbered one less. */
+            lockReason: components["schemas"]["UnitLockReason"] | null;
+            /** @description The day that opens the unit by itself, in the student's time zone. Set only for `on_date` and `pace`. */
+            opensOn: components["schemas"]["LocalDate"] | null;
+            done: number;
+            total: number;
+            lessons: components["schemas"]["StudentCourseLesson"][];
+        };
+        /** @description A lesson's line in the student's course. */
+        StudentCourseLesson: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            minutes: number | null;
+            /** @description The words of a flashcards lesson's list; `null` for any other kind. */
+            words: number | null;
+            /** @description The questions of a test lesson's test; `null` for any other kind. */
+            questions: number | null;
+            state: components["schemas"]["LessonState"];
+            /** @description Published after the student had finished its unit, and not done yet. */
+            isNew: boolean;
+        };
+        /**
+         * @description A lesson open to the student. Of `media`, `wordList` and `test` only the
+         *     one its kind uses is ever set.
+         */
+        StudentLesson: {
+            id: components["schemas"]["Uuid"];
+            course: components["schemas"]["PersonRef"];
+            unit: {
+                no: number;
+                title: string;
+            };
+            lessonNo: number;
+            lessonsInUnit: number;
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            minutes: number | null;
+            /** @description A reading's text, or the notes under a video or a recording. `getMediaUrl` signs the files it shows. */
+            body: components["schemas"]["SemanticContent"] | null;
+            /** @description The lesson's video or recording, which `getMediaUrl` signs. */
+            media: {
+                assetId: components["schemas"]["Uuid"];
+                /** @enum {string} */
+                kind: "video" | "audio";
+            } | null;
+            wordList: {
+                id: components["schemas"]["Uuid"];
+                words: number;
+            } | null;
+            test: components["schemas"]["StudentLessonTest"] | null;
+            done: boolean;
+            /** @description The lesson after this one in the course, whether it is open or not. `null` on the last. */
+            next: components["schemas"]["PersonRef"] | null;
+        };
+        /**
+         * @description Where the student stands with a test lesson. Everything else about the
+         *     test is the assignment's, read and started as any other.
+         */
+        StudentLessonTest: {
+            assignmentId: components["schemas"]["Uuid"];
+            /**
+             * @description `submitted` until every answer is marked.
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded";
+            /** @description Present only once the student's result page shows it. */
+            score: components["schemas"]["AttemptScore"] | null;
+        };
+        /** @description The student's count in the course after the lesson, and the lesson that follows it. */
+        LessonCompleted: {
+            done: number;
+            total: number;
+            next: components["schemas"]["PersonRef"] | null;
+        };
+        /**
+         * @description How a course is going with the active students of the caller's classes that
+         *     have it, or of one of them. A student in two of the classes counts once.
+         */
+        CourseProgress: {
+            students: number;
+            /** @description As on `CourseSummary`. */
+            averageCompletion: number | null;
+            /** @description The unit that holds the current lesson of most students, the earlier one on a tie. `null` when no student has a current lesson. */
+            currentUnitForMost: {
+                no: number;
+                title: string;
+            } | null;
+            /**
+             * Format: date-time
+             * @description When a student last finished one of its lessons.
+             */
+            lastActivityAt: string | null;
+            /** @description Students with a `CourseAttention` reason. */
+            needAttention: number;
+        };
+        /**
+         * @description Why a student of a course needs a look, the first that holds. None does
+         *     before the class starts, nor once every open lesson is done.
+         *
+         *     `not_started` — no lesson finished three days after the class started, or
+         *     after the student joined it.
+         *     `stuck` — the current lesson has been the same for three days or more.
+         *     `behind_pace` — with `unit_per_week`, the current lesson is in an earlier
+         *     unit than this week's.
+         * @enum {string}
+         */
+        CourseAttention: "not_started" | "stuck" | "behind_pace";
+        /**
+         * @description A class of the caller's that has the course, with its own settings. The
+         *     last three figures are `null` for a caller without `people.students.read`.
+         */
+        CourseClassProgress: {
+            class: components["schemas"]["PersonRef"];
+            /** @description Its students no longer find the course in Learn. */
+            archived: boolean;
+            startsOn: components["schemas"]["LocalDate"];
+            pace: components["schemas"]["CoursePace"];
+            students: number | null;
+            /** @description `null` too when the class has no student or the course no published lesson. */
+            averageCompletion: number | null;
+            needAttention: number | null;
+        };
+        /** @description How one student of a class stands with a course. */
+        CourseStudent: {
+            student: components["schemas"]["PersonRef"];
+            done: number;
+            total: number;
+            /** @description The current lesson, and `null` when there is none. */
+            lesson: components["schemas"]["PersonRef"] | null;
+            reason: components["schemas"]["CourseAttention"] | null;
+            /** @description Days since then for `not_started`, and days on the current lesson for the other two. `null` without a reason. */
+            days: number | null;
+            /** @description Set only for `behind_pace`. */
+            unitsBehind: number | null;
+        };
+        /**
+         * @description A course as a student finds it, with every published lesson open. A
+         *     lesson's content is `getCourseLesson`'s.
+         */
+        CoursePreview: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            total: number;
+            units: components["schemas"]["CoursePreviewUnit"][];
+        };
+        CoursePreviewUnit: {
+            id: components["schemas"]["Uuid"];
+            no: number;
+            title: string;
+            lessons: components["schemas"]["CoursePreviewLesson"][];
+        };
+        CoursePreviewLesson: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            minutes: number | null;
+            words: number | null;
+            questions: number | null;
+            /** @description What `previewTest` opens for a test lesson. `null` for any other kind, and for a test with no current version. */
+            test: {
+                id: components["schemas"]["Uuid"];
+                version: number;
+            } | null;
+        };
+        /** @enum {string} */
         PartOfSpeech: "noun" | "verb" | "adjective" | "adverb" | "phrasal_verb";
         /**
          * @description How a word is going with the students practising it, tested in this
@@ -13631,6 +14021,8 @@ export interface components {
          */
         WordListClass: {
             class: components["schemas"]["PersonRef"];
+            /** @description An archived class keeps the list, and its students no longer practise it. */
+            archived: boolean;
             /** @enum {integer} */
             newWordsPerDay: 5 | 10 | 15 | 20;
             dailyReminder: boolean;
@@ -14194,6 +14586,30 @@ export interface components {
          *     password sign-in off.
          */
         UserImportRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description `LESSON_LOCKED` — the lesson is not open to the student yet, and none of
+         *     its content is here. `details` names what comes first, all of it on the
+         *     course's own page:
+         *
+         *     | Field | Holds |
+         *     |---|---|
+         *     | `courseId` | the course |
+         *     | `reason` | `after_lesson`, or a `UnitLockReason` |
+         *     | `unitNo` | the number of the lesson's unit |
+         *     | `lesson` | for `after_lesson`, the first lesson to finish, as a `PersonRef` |
+         *     | `afterUnitNo` | for `after_unit`, the number of the unit to finish |
+         *     | `opensOn` | for `on_date` and `pace`, the day the unit opens, as a `LocalDate` |
+         *
+         *     The last three are `null` for the other reasons.
+         */
+        LessonLocked: {
             headers: {
                 [name: string]: unknown;
             };
@@ -17989,6 +18405,33 @@ export interface operations {
             };
         };
     };
+    listCourseClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CourseClassProgress"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     addCourseClasses: {
         parameters: {
             query?: never;
@@ -18082,6 +18525,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CourseClass"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCourseStudents: {
+        parameters: {
+            query?: {
+                /** @description `true` keeps the students with a reason, `false` the others. */
+                attention?: boolean;
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["CourseStudent"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCourseProgress: {
+        parameters: {
+            query?: {
+                /** @description One class alone. 404 when it is not one of the caller's classes that have the course. */
+                classId?: components["schemas"]["Uuid"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgress"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    previewCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePreview"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -25469,6 +26010,102 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listStudentCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["StudentCourseCard"][];
+                    };
+                };
+            };
+        };
+    };
+    getStudentCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentCourse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["LessonLocked"];
+        };
+    };
+    completeLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done, now or before. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonCompleted"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["LessonLocked"];
         };
     };
     getMediaUrl: {

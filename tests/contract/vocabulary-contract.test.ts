@@ -42,7 +42,7 @@ describe("word lists", () => {
     expect(row({ ...word, knownPercent: 41, band: "hard" })).toBe(true);
     expect(row({ ...word, knownPercent: 41, band: "easy" })).toBe(false);
     const inClass = shape("WordListClass");
-    const settings = { class: { id, name: "IELTS 6.5" }, newWordsPerDay: 10, dailyReminder: true };
+    const settings = { class: { id, name: "IELTS 6.5" }, archived: false, newWordsPerDay: 10, dailyReminder: true };
     expect(inClass({ ...settings, students: null, practisedThisWeek: null, knownPercent: null })).toBe(true);
     expect(inClass({ ...settings, newWordsPerDay: 7, students: 1, practisedThisWeek: 0, knownPercent: 0 })).toBe(false);
   });
