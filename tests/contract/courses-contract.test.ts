@@ -31,11 +31,17 @@ const id = "0197e6a0-0000-7000-8000-000000000001";
 const other = "0197e6a0-0000-7000-8000-000000000002";
 
 describe("courses", () => {
-  it("writes a course with one permission and gives it to classes with another", () => {
-    const assigning = ["addCourseClasses", "updateCourseClass", "removeCourseClass"];
-    expect(ops).toHaveLength(17);
+  it("asks one permission to write a course, one to give it to classes and one to read students", () => {
+    const others: Record<string, string> = {
+      addCourseClasses: "teaching.assignments.write",
+      updateCourseClass: "teaching.assignments.write",
+      removeCourseClass: "teaching.assignments.write",
+      getCourseProgress: "people.students.read",
+      listCourseStudents: "people.students.read",
+    };
+    expect(ops).toHaveLength(21);
     for (const { op } of ops) {
-      expect(op["x-permission"]).toBe(assigning.includes(op.operationId) ? "teaching.assignments.write" : "content.tests.write");
+      expect(op["x-permission"]).toBe(others[op.operationId] ?? "content.tests.write");
     }
   });
 
@@ -119,5 +125,61 @@ describe("courses", () => {
     expect(card({ ...course, averageCompletion: null })).toBe(true);
     expect(card({ ...course, averageCompletion: 41 })).toBe(true);
     expect(card(course)).toBe(false);
+  });
+});
+
+describe("a student's courses", () => {
+  const student = operations(spec).filter(({ op }) => op.tags?.includes("student-courses"));
+  const lesson = {
+    id, course: { id: other, name: "IELTS Reading Foundations" }, unit: { no: 2, title: "True / False / Not Given" }, lessonNo: 1,
+    lessonsInUnit: 4, kind: "reading", title: "How TFNG questions work", minutes: 10, body: null, media: null, wordList: null, test: null,
+    done: false, next: null,
+  };
+
+  it("are theirs alone, and only a lesson can be closed to them", () => {
+    expect(student.map(({ op }) => op.operationId).sort()).toEqual([
+      "completeLesson",
+      "getStudentCourse",
+      "getStudentLesson",
+      "listStudentCourses",
+    ]);
+    for (const { op } of student) {
+      expect(op["x-permission"]).toBe("learning.take_tests");
+      expect(op.responses["409"]?.$ref).toBe(
+        op.operationId.endsWith("Lesson") ? "#/components/responses/LessonLocked" : undefined,
+      );
+    }
+  });
+
+  it("never tell a student that a lesson is a draft, nor what it lacks", () => {
+    for (const name of ["StudentCourse", "StudentCourseUnit", "StudentCourseLesson", "StudentLesson"]) {
+      const properties = Object.keys(spec.components.schemas[name].properties);
+      for (const teachers of ["status", "missing", "access", "updatedAt"]) expect(properties).not.toContain(teachers);
+    }
+  });
+
+  it("lock a unit with its reason, and a day only when a day opens it", () => {
+    const unit = shape("StudentCourseUnit");
+    const row = { id, kind: "test", title: "Practice set A", minutes: null, words: null, questions: 14, state: "locked", isNew: false };
+    const locked = { id, no: 3, title: "Matching headings", state: "locked", done: 0, total: 1, lessons: [row] };
+    expect(unit({ ...locked, lockReason: "after_unit", opensOn: null })).toBe(true);
+    expect(unit({ ...locked, lockReason: "pace", opensOn: "2027-01-18" })).toBe(true);
+    expect(unit({ ...locked, lockReason: "after_lesson", opensOn: null })).toBe(false);
+    expect(unit({ ...locked, opensOn: null })).toBe(false);
+  });
+
+  it("carry a test lesson's score only beside its assignment", () => {
+    const read = shape("StudentLesson");
+    expect(read(lesson)).toBe(true);
+    expect(read({ ...lesson, kind: "test", test: { assignmentId: other, status: "submitted", score: null } })).toBe(true);
+    expect(read({ ...lesson, kind: "test", test: { assignmentId: other, status: "graded" } })).toBe(false);
+    expect(read({ ...lesson, media: { assetId: other, kind: "image" } })).toBe(false);
+  });
+
+  it("show a class its figures as null for a caller who may not read students", () => {
+    const row = shape("CourseClassProgress");
+    const settings = { class: { id, name: "IELTS 6.5" }, archived: false, startsOn: "2027-01-04", pace: "self_paced" };
+    expect(row({ ...settings, students: null, averageCompletion: null, needAttention: null })).toBe(true);
+    expect(row(settings)).toBe(false);
   });
 });

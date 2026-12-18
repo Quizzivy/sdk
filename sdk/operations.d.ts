@@ -89,9 +89,13 @@ export declare const OPERATIONS: {
   readonly "deleteCourse": { readonly method: "delete"; readonly path: "/teacher/courses/{id}" };
   readonly "updateCourse": { readonly method: "patch"; readonly path: "/teacher/courses/{id}" };
   readonly "publishCourse": { readonly method: "post"; readonly path: "/teacher/courses/{id}/publish" };
+  readonly "listCourseClasses": { readonly method: "get"; readonly path: "/teacher/courses/{id}/classes" };
   readonly "addCourseClasses": { readonly method: "post"; readonly path: "/teacher/courses/{id}/classes" };
   readonly "removeCourseClass": { readonly method: "delete"; readonly path: "/teacher/courses/{id}/classes/{classId}" };
   readonly "updateCourseClass": { readonly method: "patch"; readonly path: "/teacher/courses/{id}/classes/{classId}" };
+  readonly "listCourseStudents": { readonly method: "get"; readonly path: "/teacher/courses/{id}/classes/{classId}/students" };
+  readonly "getCourseProgress": { readonly method: "get"; readonly path: "/teacher/courses/{id}/progress" };
+  readonly "previewCourse": { readonly method: "get"; readonly path: "/teacher/courses/{id}/preview" };
   readonly "saveCourseOutline": { readonly method: "put"; readonly path: "/teacher/courses/{id}/outline" };
   readonly "addCourseUnit": { readonly method: "post"; readonly path: "/teacher/courses/{id}/units" };
   readonly "deleteCourseUnit": { readonly method: "delete"; readonly path: "/teacher/units/{id}" };
@@ -280,6 +284,10 @@ export declare const OPERATIONS: {
   readonly "getFlashcards": { readonly method: "get"; readonly path: "/app/flashcards" };
   readonly "getFlashcardSession": { readonly method: "get"; readonly path: "/app/flashcards/session" };
   readonly "reviewFlashcard": { readonly method: "post"; readonly path: "/app/flashcards/reviews" };
+  readonly "listStudentCourses": { readonly method: "get"; readonly path: "/app/courses" };
+  readonly "getStudentCourse": { readonly method: "get"; readonly path: "/app/courses/{id}" };
+  readonly "getStudentLesson": { readonly method: "get"; readonly path: "/app/lessons/{id}" };
+  readonly "completeLesson": { readonly method: "post"; readonly path: "/app/lessons/{id}/complete" };
   readonly "getMediaUrl": { readonly method: "get"; readonly path: "/app/media/{assetId}/url" };
   readonly "listStudentThreads": { readonly method: "get"; readonly path: "/app/messages/threads" };
   readonly "getStudentDirectThread": { readonly method: "get"; readonly path: "/app/messages/teachers/{teacherId}" };
