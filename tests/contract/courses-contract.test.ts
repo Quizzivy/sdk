@@ -31,9 +31,35 @@ const id = "0197e6a0-0000-7000-8000-000000000001";
 const other = "0197e6a0-0000-7000-8000-000000000002";
 
 describe("courses", () => {
-  it("is one permission for every operation", () => {
-    expect(ops).toHaveLength(14);
-    for (const { op } of ops) expect(op["x-permission"]).toBe("content.tests.write");
+  it("writes a course with one permission and gives it to classes with another", () => {
+    const assigning = ["addCourseClasses", "updateCourseClass", "removeCourseClass"];
+    expect(ops).toHaveLength(17);
+    for (const { op } of ops) {
+      expect(op["x-permission"]).toBe(assigning.includes(op.operationId) ? "teaching.assignments.write" : "content.tests.write");
+    }
+  });
+
+  it("gives a course to classes one operation at a time, each class with its own start and pace", () => {
+    const add = body("addCourseClasses");
+    expect(add({ classIds: [id], startsOn: "2027-01-04", pace: "unit_per_week" })).toBe(true);
+    expect(add({ classIds: [], startsOn: "2027-01-04", pace: "self_paced" })).toBe(false);
+    expect(add({ classIds: [id], pace: "self_paced" })).toBe(false);
+    const change = body("updateCourseClass");
+    expect(change({ pace: "self_paced" })).toBe(true);
+    expect(change({ startsOn: "2027-01-11" })).toBe(true);
+    expect(change({})).toBe(false);
+    expect(op("removeCourseClass")["x-resource"]).toEqual([
+      { in: "path", name: "id", kind: "course" },
+      { in: "path", name: "classId", kind: "class" },
+    ]);
+  });
+
+  it("names the lesson an assignment delivers, and only when there is one", () => {
+    const schemas = spec.components.schemas;
+    for (const name of ["Assignment", "StudentAssignmentDetail"]) {
+      expect(schemas[name].properties.courseLesson).toBeDefined();
+      expect(schemas[name].required).not.toContain("courseLesson");
+    }
   });
 
   it("declares the id in each path as the kind it names, and every id in a body", () => {

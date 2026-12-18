@@ -1749,6 +1749,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/courses/{id}/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a course to classes
+         * @description For anyone who can read the course, and for their own classes. Every class
+         *     named starts on the same day at the same pace. One that has the course
+         *     already keeps its own, and no other class changes. Either every class gets
+         *     the course or none does.
+         *
+         *     Each published test lesson becomes an assignment of the caller's for their
+         *     classes that have the course. Audited as `course.class_added`, once for
+         *     each class that got it.
+         */
+        post: operations["addCourseClasses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the course. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take a course away from one class
+         * @description Its students keep what they finished, and find it again if a class of theirs
+         *     gets the course later. The class leaves the assignments of the course's test
+         *     lessons, and one left with no class is closed. Works after a share of the
+         *     course was revoked too. Audited as `course.class_removed`.
+         */
+        delete: operations["removeCourseClass"];
+        options?: never;
+        head?: never;
+        /**
+         * Change when one class starts a course, or its pace
+         * @description For that class alone. A later start or a slower pace closes no unit that
+         *     the class has already been let into. Audited as `course.class_updated`.
+         */
+        patch: operations["updateCourseClass"];
+        trace?: never;
+    };
     "/teacher/courses/{id}/outline": {
         parameters: {
             query?: never;
@@ -1811,7 +1872,8 @@ export interface paths {
         /**
          * Delete a unit with its lessons
          * @description For the course's owner or an edit grantee. What students finished in those
-         *     lessons goes with them. Audited as `course_unit.deleted`.
+         *     lessons goes with them. The assignments of its test lessons are closed and
+         *     stay as ordinary ones, with their papers. Audited as `course_unit.deleted`.
          */
         delete: operations["deleteCourseUnit"];
         options?: never;
@@ -1866,7 +1928,8 @@ export interface paths {
         /**
          * Delete a lesson
          * @description For the course's owner or an edit grantee. What students finished goes with
-         *     it. Audited as `course_lesson.deleted`.
+         *     it. The assignments of a test lesson are closed and stay as ordinary ones,
+         *     with their papers. Audited as `course_lesson.deleted`.
          */
         delete: operations["deleteCourseLesson"];
         options?: never;
@@ -3029,6 +3092,11 @@ export interface paths {
          *     close, or `closeNow`, leaves every attempt in progress where it is, and
          *     an attempt whose deadline has already passed is over and is not
          *     revived. Each attempt moved is audited as `attempt.extended`.
+         *
+         *     An assignment with `courseLesson` follows its course: a change to the
+         *     version, the targets, the window, the mode, the duration, the attempts or
+         *     the shuffling is refused with `ASSIGNMENT_MANAGED_BY_COURSE`. Sending the
+         *     stored values passes, and every other field stays editable.
          */
         patch: operations["updateAssignment"];
         trace?: never;
@@ -7496,7 +7564,7 @@ export interface components {
          *     be sent again.
          * @enum {string}
          */
-        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "WORD_EXISTS" | "WORD_LIST_IN_USE" | "WORD_LIST_FULL" | "WORD_IMPORT_FILE_UNREADABLE" | "WORD_IMPORT_EMPTY" | "WORD_IMPORT_TOO_LARGE" | "WORD_IMPORT_TOO_MANY_ROWS" | "COURSE_ASSIGNED" | "COURSE_FULL" | "COURSE_HAS_NO_LESSON" | "LESSON_INCOMPLETE" | "LESSON_REFERENCE_NOT_OWNED" | "OUTLINE_MISMATCH" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
+        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "WORD_EXISTS" | "WORD_LIST_IN_USE" | "WORD_LIST_FULL" | "WORD_IMPORT_FILE_UNREADABLE" | "WORD_IMPORT_EMPTY" | "WORD_IMPORT_TOO_LARGE" | "WORD_IMPORT_TOO_MANY_ROWS" | "COURSE_ASSIGNED" | "COURSE_FULL" | "COURSE_HAS_NO_LESSON" | "COURSE_NOT_PUBLISHED" | "LESSON_INCOMPLETE" | "LESSON_LOCKED" | "LESSON_REFERENCE_NOT_OWNED" | "OUTLINE_MISMATCH" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "ASSIGNMENT_MANAGED_BY_COURSE" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
         /**
          * @description Extracted so a response carrying the envelope AND something else can
          *     reference it without composing over a closed schema (issue #41).
@@ -8670,6 +8738,11 @@ export interface components {
             integrity: components["schemas"]["IntegrityPolicy"];
             /** @description The teacher's note for the students, plain text. Null or absent when there is none. */
             studentNote?: string | null;
+            /** @description The lesson this test belongs to, which the intro leads back to. Absent outside a course. */
+            courseLesson?: {
+                courseId: components["schemas"]["Uuid"];
+                lessonId: components["schemas"]["Uuid"];
+            };
             /** @description Any question audio or shared recording on the assigned frozen version. */
             hasAudio: boolean;
             /** @description A shared recording has one allowance across its group's questions; absent means false for legacy readers. */
@@ -11584,6 +11657,14 @@ export interface components {
             pendingManualCount?: number;
             /** @description Handed-in attempts with a manual answer still unmarked (G-09's "Chờ chấm"). */
             pendingGradingCount?: number;
+            /** @description The course's test lesson this assignment delivers. Absent for any other assignment. */
+            courseLesson?: components["schemas"]["AssignmentCourseLesson"];
+        };
+        AssignmentCourseLesson: {
+            courseId: components["schemas"]["Uuid"];
+            courseTitle: string;
+            /** @description The lesson's place in the course, counted over every unit. */
+            lessonNo: number;
         };
         DuplicateAssignmentInput: {
             /** @description The classes the copy is assigned to. May be empty, since the copy is a draft and is given its targets later. */
@@ -13330,6 +13411,19 @@ export interface components {
          * @enum {string}
          */
         UnitReleaseRule: "open" | "after_previous" | "on_date";
+        /**
+         * @description `self_paced` leaves the units to their release rules. `unit_per_week` also
+         *     holds each unit back until its week, counted from the day the class starts.
+         * @enum {string}
+         */
+        CoursePace: "self_paced" | "unit_per_week";
+        /** @description A class of the caller's that has the course, with its own start and pace. */
+        CourseClass: {
+            class: components["schemas"]["PersonRef"];
+            /** @description The first day the course is open to the class. */
+            startsOn: components["schemas"]["LocalDate"];
+            pace: components["schemas"]["CoursePace"];
+        };
         /** @description A card on Courses. */
         CourseSummary: {
             id: components["schemas"]["Uuid"];
@@ -17895,6 +17989,106 @@ export interface operations {
             };
         };
     };
+    addCourseClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    classIds: components["schemas"]["Uuid"][];
+                    startsOn: components["schemas"]["LocalDate"];
+                    pace: components["schemas"]["CoursePace"];
+                };
+            };
+        };
+        responses: {
+            /** @description The named classes as they now are with the course, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CourseClass"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /**
+             * @description `COURSE_NOT_PUBLISHED` — publish the course first; or `CLASS_ARCHIVED`
+             *     — one of the classes is archived; restore it first.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removeCourseClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the course. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCourseClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the course. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    startsOn?: components["schemas"]["LocalDate"];
+                    pace?: components["schemas"]["CoursePace"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseClass"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     saveCourseOutline: {
         parameters: {
             query?: never;
@@ -20154,7 +20348,8 @@ export interface operations {
              *     attempt exists, so the mode cannot; `ASSIGNMENT_CLOSED` —
              *     the assignment is closed and the window would open it again, so it
              *     is reopened with `reopenAssignment`; `VERSION_LOCKED` — attempts
-             *     exist, so the version cannot be changed; or `TEST_NOT_PUBLISHED`.
+             *     exist, so the version cannot be changed; `TEST_NOT_PUBLISHED`; or
+             *     `ASSIGNMENT_MANAGED_BY_COURSE` — the course decides that field.
              */
             409: {
                 headers: {
@@ -24863,6 +25058,9 @@ export interface operations {
              *     `MAINTENANCE_SCHEDULED` — a new attempt would run into a maintenance
              *     window. `details.startsAt` and `details.endsAt` name it. Resuming an
              *     attempt never answers this.
+             *
+             *     `LESSON_LOCKED` — the assignment is a course's test lesson and the
+             *     lesson is not open to the student yet. Resuming never answers this.
              */
             409: {
                 headers: {

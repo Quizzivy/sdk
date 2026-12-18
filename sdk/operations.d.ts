@@ -89,6 +89,9 @@ export declare const OPERATIONS: {
   readonly "deleteCourse": { readonly method: "delete"; readonly path: "/teacher/courses/{id}" };
   readonly "updateCourse": { readonly method: "patch"; readonly path: "/teacher/courses/{id}" };
   readonly "publishCourse": { readonly method: "post"; readonly path: "/teacher/courses/{id}/publish" };
+  readonly "addCourseClasses": { readonly method: "post"; readonly path: "/teacher/courses/{id}/classes" };
+  readonly "removeCourseClass": { readonly method: "delete"; readonly path: "/teacher/courses/{id}/classes/{classId}" };
+  readonly "updateCourseClass": { readonly method: "patch"; readonly path: "/teacher/courses/{id}/classes/{classId}" };
   readonly "saveCourseOutline": { readonly method: "put"; readonly path: "/teacher/courses/{id}/outline" };
   readonly "addCourseUnit": { readonly method: "post"; readonly path: "/teacher/courses/{id}/units" };
   readonly "deleteCourseUnit": { readonly method: "delete"; readonly path: "/teacher/units/{id}" };
