@@ -44,6 +44,15 @@ describe("audit-actions.json", () => {
     }
   });
 
+  it("words every action an operation says it is audited as", () => {
+    const contract = readFileSync(resolve(import.meta.dirname, "../../api/openapi.yaml"), "utf8");
+    const named = [...contract.matchAll(/audited\s+as\s+((?:`[^`]+`(?:,|\s|and|as)*)+)/gi)].flatMap(
+      ([, list = ""]) => [...list.matchAll(/`([^`]+)`/g)].map(([, key = ""]) => key),
+    );
+    expect(named.length).toBeGreaterThan(30);
+    expect(named.filter((key) => !keys.includes(key))).toEqual([]);
+  });
+
   // The server's own rule (audit/domain/tests/scan_test.go actionShape).
   it("names each action noun.verb", () => {
     for (const key of keys) expect(key, key).toMatch(/^[a-z][a-z_]*(\.[a-z][a-z_]*){1,2}$/);
