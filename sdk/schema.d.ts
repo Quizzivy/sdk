@@ -6083,6 +6083,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/ai/words/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pick the words of a text worth learning
+         * @description Picks the words a student at `level` needs to understand the text, in
+         *     the order the text uses them, each with its meaning and a new example
+         *     sentence. Reads nothing stored and writes nothing: the teacher adds
+         *     the ones they keep with `addWord`, which answers `409 WORD_EXISTS`
+         *     for a word the list has. Only the text and the settings of the request
+         *     are sent to the provider.
+         *
+         *     Reserves the call's ceiling before it reaches the provider and settles
+         *     what the provider billed after; `usage` says what it cost.
+         */
+        post: operations["generateWords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teacher/ai/attempts/{attemptId}/answers/{questionId}/score-suggestion": {
         parameters: {
             query?: never;
@@ -12637,6 +12665,43 @@ export interface components {
             answers: string[];
             /** @description The wrong options the gap already has, which no suggestion repeats. Absent or empty for a gap the student types. */
             options?: string[];
+        };
+        /**
+         * @description A text to pick words from, and nothing else: no list, class or student
+         *     is named, and none is sent to the provider.
+         */
+        AiWordsRequest: {
+            text: string;
+            /**
+             * @description How many words to pick, at most.
+             * @enum {integer}
+             */
+            count: 8 | 12 | 20;
+            /**
+             * @description The students' level. The words are ones a student at it is likely not to know.
+             * @enum {string}
+             */
+            level: "a2" | "b1" | "b2";
+            meaningLanguage: components["schemas"]["AiLanguage"];
+        };
+        /**
+         * @description A suggested word, within the limits `addWord` takes, so the
+         *     teacher adds it as it is or after changing it.
+         */
+        AiWord: {
+            /** @description In its dictionary form. */
+            term: string;
+            /** @description `null` for a word that is none of them, such as a set phrase. */
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            level: components["schemas"]["QuestionLevel"];
+            /** @description The word's sense in the text, in `meaningLanguage`. */
+            meaning: string;
+            /** @description A new English sentence, not one from the text. */
+            example: string;
+        };
+        AiWordsResult: {
+            items: components["schemas"]["AiWord"][];
+            usage: components["schemas"]["AiUsage"];
         };
         /**
          * @description For a short answer `score` is one of the multiples of 0.5 from 0 to
@@ -25303,6 +25368,35 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            501: components["responses"]["AiOff"];
+            503: components["responses"]["AiUnavailable"];
+        };
+    };
+    generateWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiWordsRequest"];
+            };
+        };
+        responses: {
+            /** @description At most `count` words, no word twice; fewer when the text has fewer or the provider's answer held some that could not be used. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiWordsResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            402: components["responses"]["AiCreditsExhausted"];
+            403: components["responses"]["AiNotAllowed"];
             501: components["responses"]["AiOff"];
             503: components["responses"]["AiUnavailable"];
         };
