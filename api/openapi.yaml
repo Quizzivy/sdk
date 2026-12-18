@@ -3520,11 +3520,13 @@ components:
           type: object
           description: |
             What changed owner, counted as `ownedContent` counts it: every
-            class, and every test, question, question group, question set and
-            media asset not deleted, and every assignment. Deleted rows move
+            class, and every test, question, question group, question set, word
+            list, course and media asset not deleted, and every assignment. A
+            word list's words and a course's units and lessons go with it,
+            uncounted. Deleted rows move
             too, uncounted. Grants to the moved tests and sets move with them;
             a grant to the recipient, who now owns the content, is deleted.
-          required: [classes, tests, questions, questionGroups, questionSets, media, assignments]
+          required: [classes, tests, questions, questionGroups, questionSets, wordLists, courses, media, assignments]
           additionalProperties: false
           properties:
             classes: { type: integer, minimum: 0 }
@@ -3532,6 +3534,8 @@ components:
             questions: { type: integer, minimum: 0 }
             questionGroups: { type: integer, minimum: 0 }
             questionSets: { type: integer, minimum: 0 }
+            wordLists: { type: integer, minimum: 0 }
+            courses: { type: integer, minimum: 0 }
             media: { type: integer, minimum: 0 }
             assignments: { type: integer, minimum: 0 }
         leftBehind:

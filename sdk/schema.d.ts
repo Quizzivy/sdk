@@ -8968,8 +8968,10 @@ export interface components {
         UserContentTransferResult: {
             /**
              * @description What changed owner, counted as `ownedContent` counts it: every
-             *     class, and every test, question, question group, question set and
-             *     media asset not deleted, and every assignment. Deleted rows move
+             *     class, and every test, question, question group, question set, word
+             *     list, course and media asset not deleted, and every assignment. A
+             *     word list's words and a course's units and lessons go with it,
+             *     uncounted. Deleted rows move
              *     too, uncounted. Grants to the moved tests and sets move with them;
              *     a grant to the recipient, who now owns the content, is deleted.
              */
@@ -8979,6 +8981,8 @@ export interface components {
                 questions: number;
                 questionGroups: number;
                 questionSets: number;
+                wordLists: number;
+                courses: number;
                 media: number;
                 assignments: number;
             };
