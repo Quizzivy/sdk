@@ -224,6 +224,7 @@ describe("additive only: no enum gains a value", () => {
       "messages",
       "studentMessages",
       "dashboard",
+      "flashcards",
     ]);
   });
 
