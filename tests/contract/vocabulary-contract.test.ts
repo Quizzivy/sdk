@@ -1,0 +1,67 @@
+import Ajv from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import { loadSpec, operations, type Json } from "@tests/support/openapi";
+
+/**
+ * R10's word lists (plan 80, T-R10.4). These pin what the server, the web and
+ * the isolation suite rely on.
+ */
+
+const spec = loadSpec();
+const ops = operations(spec).filter(({ op }) => op.tags?.includes("teacher-vocabulary"));
+const ajv = new Ajv({ strict: false, validateFormats: true });
+addFormats(ajv);
+
+function shape(name: string) {
+  return ajv.compile({ $ref: `#/components/schemas/${name}`, components: spec.components });
+}
+
+function op(operationId: string): Json {
+  const found = ops.find(({ op }) => op.operationId === operationId);
+  if (!found) throw new Error(`no operation ${operationId}`);
+  return found.op;
+}
+
+const id = "0197e6a0-0000-7000-8000-000000000001";
+const word = { id, term: "customs", partOfSpeech: "noun", meaning: null, example: null, audioAssetId: null };
+
+describe("word lists", () => {
+  it("asks for the students' permission wherever a student is named or counted alone", () => {
+    const asked = ops
+      .filter(({ op }) => op["x-permission"] === "people.students.read")
+      .map(({ op }) => op.operationId);
+    expect(asked.sort()).toEqual(["getWordListStats", "listWordListStudents"]);
+    for (const { op } of ops) {
+      expect(["content.questions.write", "people.students.read"]).toContain(op["x-permission"]);
+    }
+  });
+
+  it("carries a figure about students as null for a caller who may not read them", () => {
+    const row = shape("WordRow");
+    expect(row({ ...word, knownPercent: null, band: null })).toBe(true);
+    expect(row({ ...word, knownPercent: 41, band: "hard" })).toBe(true);
+    expect(row({ ...word, knownPercent: 41, band: "easy" })).toBe(false);
+    const inClass = shape("WordListClass");
+    const settings = { class: { id, name: "IELTS 6.5" }, newWordsPerDay: 10, dailyReminder: true };
+    expect(inClass({ ...settings, students: null, practisedThisWeek: null, knownPercent: null })).toBe(true);
+    expect(inClass({ ...settings, newWordsPerDay: 7, students: 1, practisedThisWeek: 0, knownPercent: 0 })).toBe(false);
+  });
+
+  it("answers a preview and an import with one shape", () => {
+    for (const name of ["importNewWordList", "importWords"]) {
+      const schema = op(name).responses["200"].content["application/json"].schema;
+      expect(schema.$ref).toBe("#/components/schemas/WordImportResult");
+      expect(op(name).requestBody.content["multipart/form-data"].schema.required).toContain("preview");
+    }
+    const result = shape("WordImportResult");
+    const counts = { listId: null, added: 1, skipped: 0, rejected: 1, rowsTruncated: false };
+    const rejected = { row: 3, term: "", partOfSpeech: null, meaning: "hành lý", outcome: "rejected", reason: "TERM_EMPTY" };
+    expect(result({ ...counts, rows: [rejected] })).toBe(true);
+    expect(result({ ...counts, rows: [{ ...rejected, reason: "Ô từ còn trống" }] })).toBe(false);
+  });
+
+  it("has one operation for a list's page of words and a limit the deck's page uses", () => {
+    const limit = op("listWords").parameters.find((p: Json) => p.name === "limit");
+    expect(limit.schema.default).toBe(10);
+  });
+});

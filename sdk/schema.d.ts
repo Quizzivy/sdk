@@ -1368,6 +1368,269 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/word-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The word lists of the caller's own
+         * @description The lists the caller owns, most recently changed first. Lists other teachers
+         *     shared with the caller are in `listSharedWithMe`.
+         */
+        get: operations["listWordLists"];
+        put?: never;
+        /**
+         * Make an empty word list
+         * @description Audited as `word_list.created`.
+         */
+        post: operations["createWordList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a word list from a file or pasted text
+         * @description Reads `file` or `text`, exactly one of them, and makes a list with the words
+         *     it holds, all or nothing. The columns are the word, its part of speech, its
+         *     meaning and an example, in that order; only the first is needed. A part of
+         *     speech is read in Vietnamese or in English. A word an earlier row has is
+         *     skipped, and a refused row is reported and left out. Cells are stored as
+         *     typed and never evaluated. At most 2,000 rows.
+         *
+         *     With `preview` the answer is the same and nothing is written. A client
+         *     shows it before it sends the same request without. An import that would add
+         *     no word makes no list and answers `listId: null`. Audited as
+         *     `word_list.imported`. Limited to 10 a minute per signed-in user.
+         */
+        post: operations["importNewWordList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One word list
+         * @description A list its owner, a grantee or `scope.all` can read.
+         */
+        get: operations["getWordList"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a word list
+         * @description Owner only. The list and its words leave every page. Refused while a class
+         *     practises it or a lesson uses it. Audited as `word_list.deleted`.
+         */
+        delete: operations["deleteWordList"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a list's name, level or description
+         * @description For its owner or an edit grantee. Audited as `word_list.updated`.
+         */
+        patch: operations["updateWordList"];
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add words to a list from a file or pasted text
+         * @description As `importNewWordList`, into a list the caller owns or may edit. A word the
+         *     list has already is skipped and never changed. New words go to the end, in
+         *     the file's order. Audited as `word_list.imported`.
+         */
+        post: operations["importWords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A page of a list's words
+         * @description In the list's order. `band` keeps the words in that band, and `total` counts them.
+         */
+        get: operations["listWords"];
+        put?: never;
+        /**
+         * Add a word to a list
+         * @description For its owner or an edit grantee. The word goes to the end. Audited as
+         *     `word.created`.
+         *
+         *     `VALIDATION_FAILED` with `details.audioAssetId` — no such recording among the files the caller can read, or the file is not audio.
+         */
+        post: operations["addWord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/words/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move, reset or delete some of a list's words
+         * @description For its owner or an edit grantee. `move` needs `targetListId`, another list
+         *     of the same owner that the caller may edit; a word keeps what students know
+         *     of it. `reset_progress` makes students start the words again, only those of
+         *     the caller's classes that have the list. `delete` removes the words and what
+         *     students know of them. Audited as `word.moved`, `word.progress_reset` and
+         *     `word.deleted`.
+         */
+        post: operations["bulkWords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/words/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a word
+         * @description For the owner of its list or an edit grantee. What students know of it goes with it. Audited as `word.deleted`.
+         */
+        delete: operations["deleteWord"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a word
+         * @description For the owner of its list or an edit grantee. Audited as `word.updated`.
+         *
+         *     `VALIDATION_FAILED` with `details.audioAssetId` — no such recording among the files the caller can read, or the file is not audio.
+         */
+        patch: operations["updateWord"];
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a list is going
+         * @description For a list the caller can read, over the caller's own classes.
+         */
+        get: operations["getWordListStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The caller's classes that have a list
+         * @description By name. Other teachers' classes are not here.
+         */
+        get: operations["listWordListClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/classes/{classId}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a class's students stand with a list
+         * @description The active students of one of the caller's classes that have the list: those
+         *     who have not practised this week first, then the one who practised longest
+         *     ago, then by name.
+         */
+        get: operations["listWordListStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teacher/directory/teachers": {
         parameters: {
             query?: never;
@@ -6903,7 +7166,7 @@ export interface components {
          *     be sent again.
          * @enum {string}
          */
-        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
+        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "WORD_EXISTS" | "WORD_LIST_IN_USE" | "WORD_LIST_FULL" | "WORD_IMPORT_FILE_UNREADABLE" | "WORD_IMPORT_EMPTY" | "WORD_IMPORT_TOO_LARGE" | "WORD_IMPORT_TOO_MANY_ROWS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
         /**
          * @description Extracted so a response carrying the envelope AND something else can
          *     reference it without composing over a closed schema (issue #41).
@@ -12652,6 +12915,174 @@ export interface components {
             test: number;
             questionSet: number;
         };
+        /** @enum {string} */
+        PartOfSpeech: "noun" | "verb" | "adjective" | "adverb" | "phrasal_verb";
+        /**
+         * @description How a word is going with the students practising it, tested in this
+         *     order: `not_started`, none of them has graded it; `mastered`, 70% or
+         *     more know it; `hard`, at least three have graded it and half or more of
+         *     their last grades are Again or Hard; `learning`, the rest. A student
+         *     knows a word whose interval is at least seven days and whose last grade
+         *     was not Again.
+         * @enum {string}
+         */
+        WordBand: "not_started" | "learning" | "hard" | "mastered";
+        /** @description A card on Vocabulary. */
+        WordListSummary: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            wordCount: number;
+            /** @description The caller's classes that have the list, by name. Another teacher's are not named. */
+            classes: components["schemas"]["PersonRef"][];
+            /**
+             * @description The average, over the active students of those classes, of the share of
+             *     the list's words each knows. `null` when no class has the list, when it
+             *     has no word, and for a caller without `people.students.read`.
+             */
+            masteredPercent: number | null;
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        /** @description A teacher's list of words, which classes practise as flashcards. Its words are read with `listWords`. */
+        WordList: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            description: string | null;
+            wordCount: number;
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            createdAt: components["schemas"]["Timestamp"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        Word: {
+            id: components["schemas"]["Uuid"];
+            term: string;
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            meaning: string | null;
+            example: string | null;
+            /**
+             * Format: uuid
+             * @description The word's recording. A client reads the word with the browser's own voice when there is none.
+             */
+            audioAssetId: string | null;
+        };
+        /**
+         * @description A `Word` with how it is going with the active students of the caller's
+         *     classes that have the list. Both figures are `null` when no class has
+         *     the list, and for a caller without `people.students.read`.
+         */
+        WordRow: {
+            id: components["schemas"]["Uuid"];
+            term: string;
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            meaning: string | null;
+            example: string | null;
+            /**
+             * Format: uuid
+             * @description The word's recording. A client reads the word with the browser's own voice when there is none.
+             */
+            audioAssetId: string | null;
+            knownPercent: number | null;
+            band: components["schemas"]["WordBand"] | null;
+        };
+        /**
+         * @description How a list is going with the active students of the caller's classes that
+         *     have it, or of one of them. `bands` counts the list's words, and its four
+         *     figures add up to `wordCount`.
+         */
+        WordListStats: {
+            studentsAssigned: number;
+            /** @description Those who have graded at least one of its words. */
+            studentsPractising: number;
+            /** @description As on `WordListSummary`. */
+            masteredPercent: number | null;
+            wordCount: number;
+            bands: {
+                notStarted: number;
+                learning: number;
+                hard: number;
+                mastered: number;
+            };
+        };
+        /**
+         * @description A class of the caller's that has the list, with its own settings. The
+         *     last three figures are `null` for a caller without `people.students.read`.
+         */
+        WordListClass: {
+            class: components["schemas"]["PersonRef"];
+            /** @enum {integer} */
+            newWordsPerDay: 5 | 10 | 15 | 20;
+            dailyReminder: boolean;
+            students: number | null;
+            /** @description Students with a practised day since Monday, in each one's own time zone. */
+            practisedThisWeek: number | null;
+            /** @description As `masteredPercent` */
+            knownPercent: number | null;
+        };
+        /** @description How one student of a class stands with a list. */
+        WordListStudent: {
+            student: components["schemas"]["PersonRef"];
+            /** @description Words of the list the student has graded at least once. */
+            wordsMet: number;
+            wordsKnown: number;
+            /**
+             * Format: date
+             * @description The last day the student graded a word of any list, in their own time zone; `null` when never.
+             */
+            lastPractisedOn: string | null;
+            practisedThisWeek: boolean;
+        };
+        /** @enum {string} */
+        WordImportReason: "TERM_EMPTY" | "TERM_TOO_LONG" | "PART_OF_SPEECH_UNKNOWN" | "MEANING_TOO_LONG" | "EXAMPLE_TOO_LONG";
+        WordImportRow: {
+            /** @description The line it sits on, counting from 1 and counting the header. */
+            row: number;
+            /** @description As read; cut at 120 characters on a refused row. */
+            term: string;
+            /** @description A `PartOfSpeech`, or on a refused row the text that is not one. */
+            partOfSpeech: string | null;
+            meaning: string | null;
+            /**
+             * @description `skipped` is a word the list has already, or an earlier row has.
+             * @enum {string}
+             */
+            outcome: "added" | "skipped" | "rejected";
+            /** @description Set only on a rejected row. */
+            reason: components["schemas"]["WordImportReason"] | null;
+        };
+        /**
+         * @description What an import did, or with `preview` would do. The three counts cover
+         *     every row. `rows` holds at most 100 of them in the file's order: every
+         *     rejected row up to that number, and then the first of the others.
+         */
+        WordImportResult: {
+            /**
+             * Format: uuid
+             * @description The list the words went into; `null` for the preview of a new list.
+             */
+            listId: string | null;
+            added: number;
+            skipped: number;
+            rejected: number;
+            rows: components["schemas"]["WordImportRow"][];
+            /** @description Some rows are not in `rows`. */
+            rowsTruncated: boolean;
+        };
+        /** @description What a bulk action did, word by word. */
+        WordBulkResult: {
+            done: number;
+            failed: {
+                wordId: components["schemas"]["Uuid"];
+                /**
+                 * @description `NOT_FOUND` — the list does not hold it. The other two are a move the target list refused.
+                 * @enum {string}
+                 */
+                code: "NOT_FOUND" | "WORD_EXISTS" | "WORD_LIST_FULL";
+            }[];
+        };
         QuestionSetSummary: {
             id: components["schemas"]["Uuid"];
             name: string;
@@ -13056,6 +13487,31 @@ export interface components {
          *     password sign-in off.
          */
         UserImportRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description The whole file or text cannot be read, and nothing is added.
+         *     `WORD_IMPORT_FILE_UNREADABLE` — not a table this reader opens: damaged,
+         *     or too large once unpacked. `WORD_IMPORT_EMPTY` — no row but the header.
+         *     `WORD_IMPORT_TOO_MANY_ROWS` — more than 2,000 rows. `CSV_NOT_UTF8`,
+         *     `XLSX_MACROS`, `XLSX_ENCRYPTED` — as `UserImportRefused` has them.
+         *     `WORD_LIST_FULL` — the list would hold more than 2,000 words.
+         */
+        WordImportRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description `SHARE_READ_ONLY` — the caller holds a Can use grant. */
+        WordListReadOnly: {
             headers: {
                 [name: string]: unknown;
             };
@@ -15909,6 +16365,584 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+        };
+    };
+    listWordLists: {
+        parameters: {
+            query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["WordListSummary"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 120 characters after trimming. */
+                    name: string;
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description Trimmed; empty is none. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    importNewWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    name: string;
+                    level?: components["schemas"]["QuestionLevel"];
+                    /**
+                     * Format: binary
+                     * @description CSV in UTF-8 or XLSX
+                     */
+                    file?: string;
+                    /** @description One word a line, its columns separated by tabs. */
+                    text?: string;
+                    firstRowIsHeader: boolean;
+                    /** @description Answer what the import would do */
+                    preview: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description What it did, or with `preview` would do. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordImportResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            /** @description `WORD_IMPORT_TOO_LARGE` — over 2 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["WordImportRefused"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            /** @description `SHARE_OWNER_ONLY` — the caller holds a grant, not the list. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /**
+             * @description `WORD_LIST_IN_USE`. `details.classes` and `details.lessons` name the
+             *     classes and lessons the caller can read as `PersonRef[]`, and
+             *     `details.others` counts the rest.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** @description `null` removes it. */
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description `null` removes it. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    importWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description CSV in UTF-8 or XLSX
+                     */
+                    file?: string;
+                    /** @description One word a line, its columns separated by tabs. */
+                    text?: string;
+                    firstRowIsHeader: boolean;
+                    /** @description Answer what the import would do */
+                    preview: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description What it did, or with `preview` would do. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordImportResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `WORD_IMPORT_TOO_LARGE` — over 2 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["WordImportRefused"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listWords: {
+        parameters: {
+            query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /** @description Needs `people.students.read`; without it the operation answers 403. */
+                band?: components["schemas"]["WordBand"];
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["WordRow"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 120 characters after trimming. */
+                    term: string;
+                    partOfSpeech?: components["schemas"]["PartOfSpeech"] | null;
+                    meaning?: string | null;
+                    example?: string | null;
+                    /** Format: uuid */
+                    audioAssetId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Added. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Word"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `WORD_EXISTS` — the list has this word already, whatever its letter case. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `WORD_LIST_FULL` — the list holds 2,000 words. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bulkWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "move" | "reset_progress" | "delete";
+                    wordIds: components["schemas"]["Uuid"][];
+                    /**
+                     * Format: uuid
+                     * @description For `move` alone.
+                     */
+                    targetListId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Done; `failed` names the words left as they were. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordBulkResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 120 characters after trimming. */
+                    term?: string;
+                    /** @description `null` removes it. */
+                    partOfSpeech?: components["schemas"]["PartOfSpeech"] | null;
+                    /** @description `null` removes it. */
+                    meaning?: string | null;
+                    /** @description `null` removes it. */
+                    example?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description `null` removes it.
+                     */
+                    audioAssetId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Word"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `WORD_EXISTS` — the list has this word already, whatever its letter case. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getWordListStats: {
+        parameters: {
+            query?: {
+                /** @description One class alone. 404 when it is not one of the caller's classes that have the list. */
+                classId?: components["schemas"]["Uuid"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordListStats"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listWordListClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["WordListClass"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listWordListStudents: {
+        parameters: {
+            query?: {
+                /** @description `false` keeps the students who have not practised this week, `true` the others. */
+                practised?: boolean;
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["WordListStudent"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     searchTeacherDirectory: {
