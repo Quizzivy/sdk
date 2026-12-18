@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import {
   collectRefs,
   isPublic,
@@ -9,6 +10,7 @@ import {
   resolveRef,
   type Json,
   type Operation,
+  valuelessKeys,
 } from "@tests/support/openapi";
 
 /**
@@ -408,5 +410,14 @@ describe("§11.1's upload limits agree within the contract", () => {
       expect(cap).toBe((limits["videoBytes"] as number) + 128 * 1024);
       expect(cap).toBeLessThan(100_000_000);
     }
+  });
+});
+
+describe("descriptions in flow mappings", () => {
+  it("are quoted when they hold a comma, so none is cut", () => {
+    expect(valuelessKeys(parse("{ a: { description: As b, for this class. }, enum: [x, null] }"))).toEqual([
+      "$.a.for this class.",
+    ]);
+    expect(valuelessKeys(doc)).toEqual([]);
   });
 });

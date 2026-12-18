@@ -12937,8 +12937,9 @@ export interface components {
             classes: components["schemas"]["PersonRef"][];
             /**
              * @description The average, over the active students of those classes, of the share of
-             *     the list's words each knows. `null` when no class has the list, when it
-             *     has no word, and for a caller without `people.students.read`.
+             *     the list's words each knows. `null` when no class has the list, when those
+             *     classes have no active student, when the list has no word, and for a
+             *     caller without `people.students.read`.
              */
             masteredPercent: number | null;
             access: components["schemas"]["ContentAccess"];
@@ -13019,7 +13020,7 @@ export interface components {
             students: number | null;
             /** @description Students with a practised day since Monday, in each one's own time zone. */
             practisedThisWeek: number | null;
-            /** @description As `masteredPercent` */
+            /** @description As `masteredPercent`, for this class. `null` too when the class has no student or the list no word. */
             knownPercent: number | null;
         };
         /** @description How one student of a class stands with a list. */
@@ -16454,13 +16455,13 @@ export interface operations {
                     level?: components["schemas"]["QuestionLevel"];
                     /**
                      * Format: binary
-                     * @description CSV in UTF-8 or XLSX
+                     * @description CSV in UTF-8 or XLSX, at most 2 MiB.
                      */
                     file?: string;
                     /** @description One word a line, its columns separated by tabs. */
                     text?: string;
                     firstRowIsHeader: boolean;
-                    /** @description Answer what the import would do */
+                    /** @description Answer what the import would do, and write nothing. */
                     preview: boolean;
                 };
             };
@@ -16601,13 +16602,13 @@ export interface operations {
                 "multipart/form-data": {
                     /**
                      * Format: binary
-                     * @description CSV in UTF-8 or XLSX
+                     * @description CSV in UTF-8 or XLSX, at most 2 MiB.
                      */
                     file?: string;
                     /** @description One word a line, its columns separated by tabs. */
                     text?: string;
                     firstRowIsHeader: boolean;
-                    /** @description Answer what the import would do */
+                    /** @description Answer what the import would do, and write nothing. */
                     preview: boolean;
                 };
             };

@@ -37,6 +37,14 @@ export function collectRefs(node: Json, out: string[] = []): string[] {
   return out;
 }
 
+/** The path of every key with no value: what is left of a description cut at a comma in a flow mapping. */
+export function valuelessKeys(node: Json, path = "$"): string[] {
+  if (!node || typeof node !== "object") return [];
+  return Object.entries(node as Record<string, Json>).flatMap(([key, value]) =>
+    value === null && !Array.isArray(node) ? [`${path}.${key}`] : valuelessKeys(value, `${path}.${key}`),
+  );
+}
+
 /** Resolve a local JSON pointer such as `#/components/schemas/User`. */
 export function resolveRef(doc: Json, ref: string): Json | undefined {
   if (!ref.startsWith("#/")) return undefined;
