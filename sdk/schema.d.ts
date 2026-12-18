@@ -6633,13 +6633,13 @@ export interface paths {
         };
         /**
          * The caller's notification switches
-         * @description All five switches, whatever the caller's role. One the caller never
-         *     saved answers its default: `inApp` true and `email` false.
+         * @description Every switch, whatever the caller's role. One the caller never saved
+         *     answers its default, as `NotificationEvent` gives it.
          */
         get: operations["getNotificationPreferences"];
         /**
          * Replace the caller's notification switches
-         * @description Takes all five switches at once, each event exactly once and in any
+         * @description Takes every switch at once, each event exactly once and in any
          *     order, and stores them for the caller. A client that draws only some
          *     of them sends the others back as it read them.
          */
@@ -12343,6 +12343,7 @@ export interface components {
          *     | `message.received` | a teacher | `senderName`, `count`, `excerpt`, for a student's thread or a colleague's; never `className` |
          *     | `message.from_teacher` | a student | `senderName`, `count`, `excerpt`, and `className` for an announcement |
          *     | `summary.weekly` | a teacher | `count`, `toGrade`, `flagged`, `classNames` |
+         *     | `practice.reminder` | a student | `count` |
          *
          *     A message item is one per reader per thread: it is written again,
          *     unread, with the new `count` while the thread stays unread, and marked
@@ -12350,6 +12351,11 @@ export interface components {
          *     `id` and `createdAt`, so it lists first, and once it was read its
          *     `count` starts again from the next message. `excerpt` is the newest
          *     message's first 80 characters; it lives only in the reader's own bell.
+         *
+         *     `practice.reminder` is written at most once on each of the student's own
+         *     days, from 19:00 on, when they have flashcards due, have graded none that
+         *     day, and a class of theirs has the reminder on for one of those lists
+         *     (`WordListClass.dailyReminder`).
          *
          *     The three `ai.*` kinds are for the teacher's bell. `ai.credit_request`
          *     is written for every holder of `ai.credits.manage`, who reads it in the
@@ -12360,7 +12366,7 @@ export interface components {
          *     the kind stays so that the notifications it wrote still read.
          * @enum {string}
          */
-        NotificationKind: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "class.joined" | "join_codes.rotated" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "result.ready" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly";
+        NotificationKind: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "class.joined" | "join_codes.rotated" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "result.ready" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly" | "practice.reminder";
         /**
          * @description The console that reads a notification, and so which of the caller's
          *     notifications a bell counts, lists and clears. Which kinds each one
@@ -12377,7 +12383,8 @@ export interface components {
         /**
          * @description One switch of the notification settings. `attempt.submitted`,
          *     `attempt.flagged` and `assignment.closing` are the teacher's;
-         *     `assignment.due_soon` and `result.ready` the student's;
+         *     `assignment.due_soon`, `result.ready` and `practice.reminder` the
+         *     student's;
          *     `message.received` both ("New message" for a teacher, covering a
          *     student's and a colleague's messages, "Messages from teachers" for a
          *     student). A switch governs the kind of the same name,
@@ -12385,20 +12392,23 @@ export interface components {
          *     `assignment.extended`, and `message.received` also governs
          *     `message.from_teacher`. `summary.weekly` is the teacher's Monday
          *     summary, by email and, when its in-app switch is on, in the bell.
+         *     `practice.reminder` has no email: its `email` is kept as any other
+         *     switch's is, and nothing is ever sent for it.
          *
          *     Each switch covers both channels for a student (DG-82): a student's
          *     `inApp` and `email` are always equal. A teacher's two columns are
          *     separate, with the deck's defaults: in app on and email off for
          *     `attempt.submitted` and `assignment.closing`, both on for
          *     `attempt.flagged` and `message.received`, in app off and email on
-         *     for `summary.weekly`. `class.joined`
+         *     for `summary.weekly`, and in app on and email off for
+         *     `practice.reminder`, which a teacher is not asked about. `class.joined`
          *     `join_codes.rotated`, `class.teacher_changed`, `content.shared` and
          *     `test.published_by_collaborator` have no switch: the sharer's "Send a
          *     notification" decides the first, and the owner always hears of the
          *     second.
          * @enum {string}
          */
-        NotificationEvent: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "assignment.due_soon" | "result.ready" | "message.received" | "summary.weekly";
+        NotificationEvent: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "assignment.due_soon" | "result.ready" | "message.received" | "summary.weekly" | "practice.reminder";
         /**
          * @description What the client builds a notification's sentence from. One closed set
          *     of fields for every kind; `NotificationKind` says which of them a kind
@@ -12408,7 +12418,7 @@ export interface components {
         NotificationParams: {
             /** @description The title of the test the assignment gives. */
             title?: string;
-            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), classes whose pre-v0.8.0 join code was replaced at start-up (`join_codes.rotated`, no longer written), or classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`). */
+            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), classes whose pre-v0.8.0 join code was replaced at start-up (`join_codes.rotated`, no longer written), or classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`), or flashcards due today (`practice.reminder`). */
             count?: number;
             /** @description Of the papers handed in, those with an answer waiting for a mark. */
             toGrade?: number;
@@ -12465,12 +12475,12 @@ export interface components {
             /**
              * @description `assignment`, `attempt`, `grading`, `classes`, `sharedWithMe`,
              *     `test`, `messages` and `dashboard` are pages of the teaching workspace;
-             *     `result`, `studentAssignment` and `studentMessages` are the
-             *     student's result, the student's page of an assignment and the
-             *     student's Messages.
+             *     `result`, `studentAssignment`, `studentMessages` and `flashcards` are
+             *     the student's result, the student's page of an assignment, the
+             *     student's Messages and the student's flashcards.
              * @enum {string}
              */
-            route: "assignment" | "attempt" | "grading" | "classes" | "result" | "studentAssignment" | "sharedWithMe" | "test" | "messages" | "studentMessages" | "dashboard";
+            route: "assignment" | "attempt" | "grading" | "classes" | "result" | "studentAssignment" | "sharedWithMe" | "test" | "messages" | "studentMessages" | "dashboard" | "flashcards";
             assignmentId?: components["schemas"]["Uuid"];
             attemptId?: components["schemas"]["Uuid"];
             /** @description Present for `test`. */
@@ -24867,7 +24877,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Saved. The five switches as stored. */
+            /** @description Saved. The switches as stored. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -24876,7 +24886,7 @@ export interface operations {
                     "application/json": components["schemas"]["NotificationPreferences"];
                 };
             };
-            /** @description `VALIDATION_FAILED`: an event is unknown, repeated or missing, or the body is not the five switches. */
+            /** @description `VALIDATION_FAILED`: an event is unknown, repeated or missing, or the body is not the whole set. */
             400: {
                 headers: {
                     [name: string]: unknown;
