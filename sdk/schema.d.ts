@@ -13988,6 +13988,14 @@ export interface components {
             lastActivityAt: string | null;
             /** @description Students with a `CourseAttention` reason. */
             needAttention: number;
+            /**
+             * @description Each published lesson of the course, in the course's order, with how
+             *     many of `students` have finished it. A draft is not here.
+             */
+            lessons: {
+                id: components["schemas"]["Uuid"];
+                done: number;
+            }[];
         };
         /**
          * @description Why a student of a course needs a look, the first that holds. None does
