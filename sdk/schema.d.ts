@@ -13992,10 +13992,12 @@ export interface components {
              * @description Each published lesson of the course, in the course's order, with how
              *     many of `students` have finished it. A draft is not here.
              */
-            lessons: {
-                id: components["schemas"]["Uuid"];
-                done: number;
-            }[];
+            lessons: components["schemas"]["CourseLessonProgress"][];
+        };
+        /** @description A published lesson of a course, and how many of the students counted in `CourseProgress` have finished it. */
+        CourseLessonProgress: {
+            id: components["schemas"]["Uuid"];
+            done: number;
         };
         /**
          * @description Why a student of a course needs a look, the first that holds. None does
