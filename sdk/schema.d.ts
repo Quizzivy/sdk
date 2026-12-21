@@ -1368,6 +1368,718 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/word-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The word lists of the caller's own
+         * @description The lists the caller owns, most recently changed first. Lists other teachers
+         *     shared with the caller are in `listSharedWithMe`.
+         */
+        get: operations["listWordLists"];
+        put?: never;
+        /**
+         * Make an empty word list
+         * @description Audited as `word_list.created`.
+         */
+        post: operations["createWordList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a word list from a file or pasted text
+         * @description Reads `file` or `text`, exactly one of them, and makes a list with the words
+         *     it holds, all or nothing. The columns are the word, its part of speech, its
+         *     meaning and an example, in that order; only the first is needed. A part of
+         *     speech is read in Vietnamese or in English. A word an earlier row has is
+         *     skipped, and a refused row is reported and left out. Cells are stored as
+         *     typed and never evaluated. At most 2,000 rows.
+         *
+         *     With `preview` the answer is the same and nothing is written. A client
+         *     shows it before it sends the same request without. An import that would add
+         *     no word makes no list and answers `listId: null`. Audited as
+         *     `word_list.imported`. Limited to 10 a minute per signed-in user.
+         */
+        post: operations["importNewWordList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One word list
+         * @description A list its owner, a grantee or `scope.all` can read.
+         */
+        get: operations["getWordList"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a word list
+         * @description Owner only. The list and its words leave every page. Refused while a class
+         *     practises it or a lesson uses it. Audited as `word_list.deleted`.
+         */
+        delete: operations["deleteWordList"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a list's name, level or description
+         * @description For its owner or an edit grantee. Audited as `word_list.updated`.
+         */
+        patch: operations["updateWordList"];
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a copy of a word list the caller can read
+         * @description "Make a copy" (D4): a new list of the caller's with the same words, in
+         *     order. Recordings are shared by reference. Classes, what students have
+         *     practised and grants are not copied. The copy is named as
+         *     `duplicateTest` names its copies. Audited as `share.copied`.
+         */
+        post: operations["copyWordList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add words to a list from a file or pasted text
+         * @description As `importNewWordList`, into a list the caller owns or may edit. A word the
+         *     list has already is skipped and never changed. New words go to the end, in
+         *     the file's order. Audited as `word_list.imported`.
+         */
+        post: operations["importWords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A page of a list's words
+         * @description In the list's order. `band` keeps the words in that band, and `total` counts them.
+         */
+        get: operations["listWords"];
+        put?: never;
+        /**
+         * Add a word to a list
+         * @description For its owner or an edit grantee. The word goes to the end. Audited as
+         *     `word.created`.
+         *
+         *     `VALIDATION_FAILED` with `details.audioAssetId` — no such recording among the files the caller can read, or the file is not audio.
+         */
+        post: operations["addWord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/words/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move, reset or delete some of a list's words
+         * @description For its owner or an edit grantee. `move` needs `targetListId`, another list
+         *     of the same owner that the caller may edit; a word keeps what students know
+         *     of it. `reset_progress` makes students start the words again, only those of
+         *     the caller's classes that have the list. `delete` removes the words and what
+         *     students know of them. Audited as `word.moved`, `word.progress_reset` and
+         *     `word.deleted`.
+         */
+        post: operations["bulkWords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/words/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a word
+         * @description For the owner of its list or an edit grantee. What students know of it goes with it. Audited as `word.deleted`.
+         */
+        delete: operations["deleteWord"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a word
+         * @description For the owner of its list or an edit grantee. Audited as `word.updated`.
+         *
+         *     `VALIDATION_FAILED` with `details.audioAssetId` — no such recording among the files the caller can read, or the file is not audio.
+         */
+        patch: operations["updateWord"];
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a list is going
+         * @description For a list the caller can read, over the caller's own classes.
+         */
+        get: operations["getWordListStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The caller's classes that have a list
+         * @description By name, archived classes last. Other teachers' classes are not here.
+         */
+        get: operations["listWordListClasses"];
+        put?: never;
+        /**
+         * Give a list to classes
+         * @description For anyone who can read the list, and for their own classes. Every class
+         *     named starts with the same settings. One that has the list already keeps its
+         *     own, and no other class changes. Either every class gets the list or none
+         *     does. Audited as `word_list.class_added`, once for each class that got it.
+         */
+        post: operations["addWordListClasses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the list. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take a list away from one class
+         * @description Its students keep what they know of the words, and find it again if a class
+         *     of theirs gets the list later. Audited as `word_list.class_removed`.
+         */
+        delete: operations["removeWordListClass"];
+        options?: never;
+        head?: never;
+        /**
+         * Change how one class practises a list
+         * @description For that class alone. Audited as `word_list.class_updated`.
+         */
+        patch: operations["updateWordListClass"];
+        trace?: never;
+    };
+    "/teacher/word-lists/{id}/classes/{classId}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a class's students stand with a list
+         * @description The active students of one of the caller's classes that have the list: those
+         *     who have not practised this week first, then the one who practised longest
+         *     ago, then by name.
+         *     `q` matches the student's name, and `total` counts the matches.
+         */
+        get: operations["listWordListStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The courses of the caller's own
+         * @description The courses the caller owns, most recently changed first. Courses other
+         *     teachers shared with the caller are in `listSharedWithMe`.
+         */
+        get: operations["listCourses"];
+        put?: never;
+        /**
+         * Make an empty course
+         * @description Made as a draft. Audited as `course.created`.
+         */
+        post: operations["createCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One course with its units and lessons
+         * @description A course its owner, a grantee or `scope.all` can read.
+         */
+        get: operations["getCourse"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a course
+         * @description Owner only. The course and its lessons leave every page. Refused while a
+         *     class has it. Audited as `course.deleted`.
+         */
+        delete: operations["deleteCourse"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a course's title, level or description
+         * @description For its owner or an edit grantee. Audited as `course.updated`.
+         */
+        patch: operations["updateCourse"];
+        trace?: never;
+    };
+    "/teacher/courses/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a copy of a course the caller can read
+         * @description "Make a copy" (D4): a draft course of the caller's with the same units
+         *     and lessons, and a copy of every word list and test its lessons use, each
+         *     copied once. Files are shared by reference. Lessons keep their status,
+         *     except that a test lesson is a draft until its copied test, a draft too,
+         *     is published. Classes, progress and grants are not copied. The copies are
+         *     named as `duplicateTest` names its copies. Audited as `share.copied`, one
+         *     row for each copy.
+         */
+        post: operations["copyCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a course, and its finished lessons with it
+         * @description For its owner or an edit grantee. With `withFinishedDrafts` every draft
+         *     lesson whose `missing` is `null` is published too, all or nothing; the
+         *     others stay drafts. A published course stays published, so the same
+         *     request publishes lessons finished since. Audited as `course.published`,
+         *     and `course_lesson.published` for each lesson.
+         */
+        post: operations["publishCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The caller's classes that have a course
+         * @description By name, archived ones last. Other teachers' classes are not here.
+         */
+        get: operations["listCourseClasses"];
+        put?: never;
+        /**
+         * Give a course to classes
+         * @description For anyone who can read the course, and for their own classes. Every class
+         *     named starts on the same day at the same pace. One that has the course
+         *     already keeps its own, and no other class changes. Either every class gets
+         *     the course or none does.
+         *
+         *     Each published test lesson becomes an assignment of the caller's for their
+         *     classes that have the course. Audited as `course.class_added`, once for
+         *     each class that got it.
+         */
+        post: operations["addCourseClasses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the course. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take a course away from one class
+         * @description Its students keep what they finished, and find it again if a class of theirs
+         *     gets the course later. The class leaves the assignments of the course's test
+         *     lessons, and one left with no class is closed. Works after a share of the
+         *     course was revoked too. Audited as `course.class_removed`.
+         */
+        delete: operations["removeCourseClass"];
+        options?: never;
+        head?: never;
+        /**
+         * Change when one class starts a course, or its pace
+         * @description For that class alone. A later start or a slower pace closes no unit that
+         *     the class has already been let into. Audited as `course.class_updated`.
+         */
+        patch: operations["updateCourseClass"];
+        trace?: never;
+    };
+    "/teacher/courses/{id}/classes/{classId}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a class's students stand with a course
+         * @description The active students of one of the caller's classes that have the course:
+         *     those with a reason to look first, the most days first, then by name.
+         *     `q` matches the student's name, and `total` counts the matches.
+         */
+        get: operations["listCourseStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How a course is going
+         * @description For a course the caller can read, over the caller's own active classes.
+         */
+        get: operations["getCourseProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A course as a student finds it
+         * @description For anyone who can read the course, published or not. Its draft lessons
+         *     are left out.
+         */
+        get: operations["previewCourse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put the units and lessons in order
+         * @description For its owner or an edit grantee. Orders the units, orders the lessons in
+         *     each, and moves lessons between units, all in one step. Every unit and
+         *     every lesson of the course is named exactly once. Audited as
+         *     `course.reordered`.
+         */
+        put: operations["saveCourseOutline"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/courses/{id}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a unit at the end
+         * @description For the course's owner or an edit grantee. Audited as `course_unit.created`.
+         */
+        post: operations["addCourseUnit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/units/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a unit with its lessons
+         * @description For the course's owner or an edit grantee. What students finished in those
+         *     lessons goes with them. The assignments of its test lessons are closed and
+         *     stay as ordinary ones, with their papers. Audited as `course_unit.deleted`.
+         */
+        delete: operations["deleteCourseUnit"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a unit's title or when it opens
+         * @description For the course's owner or an edit grantee. `releaseRule` and `releaseOn`
+         *     are checked together as they will be after the change; leaving `on_date`
+         *     clears the date. Audited as `course_unit.updated`.
+         */
+        patch: operations["updateCourseUnit"];
+        trace?: never;
+    };
+    "/teacher/units/{id}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a lesson at the end of a unit
+         * @description Made as a draft. For the course's owner or an edit grantee. Audited as `course_lesson.created`.
+         */
+        post: operations["addCourseLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One lesson
+         * @description A lesson of a course its owner, a grantee or `scope.all` can read.
+         */
+        get: operations["getCourseLesson"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a lesson
+         * @description For the course's owner or an edit grantee. What students finished goes with
+         *     it. The assignments of a test lesson are closed and stay as ordinary ones,
+         *     with their papers. Audited as `course_lesson.deleted`.
+         */
+        delete: operations["deleteCourseLesson"];
+        options?: never;
+        head?: never;
+        /**
+         * Change, publish, withdraw or move a lesson
+         * @description For the course's owner or an edit grantee. One request saves what it names
+         *     and applies `status`, all or nothing. A field the lesson's kind does not use
+         *     is a validation error.
+         *
+         *     - A file, in `mediaAssetId` or in `body`, must be one the caller can read and
+         *       of the kind's own type. One they cannot read answers as a missing one.
+         *     - `wordListId` and `testId` must belong to the course's owner, also when an
+         *       edit grantee saves.
+         *     - `unitId` moves the lesson to the end of another unit of the same course.
+         *
+         *     Audited as `course_lesson.updated`, and as `course_lesson.published` or
+         *     `course_lesson.unpublished` when `status` changes.
+         */
+        patch: operations["updateCourseLesson"];
+        trace?: never;
+    };
     "/teacher/directory/teachers": {
         parameters: {
             query?: never;
@@ -1408,15 +2120,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Who has access to a test or a set
+         * Who has access to a test, a set, a word list or a course
          * @description The share dialog's "People with access". For the owner and
-         *     `scope.all`. `resourceId` names a test or a question set, as `kind`
-         *     says; the isolation suite runs it once per kind.
+         *     `scope.all`. `resourceId` names what `kind` says; the isolation suite runs it once per kind.
          */
         get: operations["listShares"];
         put?: never;
         /**
-         * Share a test or a set with colleagues
+         * Share a test, a set, a word list or a course with colleagues
          * @description For the owner and `scope.all`; a recipient never shares further (D4).
          *     Grants each recipient that qualifies and skips the others with a
          *     reason. With `notify`, each new recipient gets `content.shared` in
@@ -2247,7 +2958,7 @@ export interface paths {
         get: operations["listMedia"];
         put?: never;
         /**
-         * Upload an audio or image asset
+         * Upload an audio, image or video asset
          * @description Upload goes **through the backend** in v1 — volume is low, and the
          *     backend must validate anyway. Presigned direct-to-R2 is the P1
          *     optimisation, and the client contract will not change beyond this one
@@ -2255,9 +2966,15 @@ export interface paths {
          *
          *     The file part is streamed to disk and never held in memory.
          *     Audio is mp3 or m4a, at most 50 MB and 5 minutes; an image is png,
-         *     jpg or webp, at most 10 MB (`MediaAsset`'s `x-media-limits`).
-         *     Validation order is the audio size → magic bytes → the image size →
-         *     duration, so an oversized upload is cut off before anything is parsed.
+         *     jpg or webp, at most 10 MB; a video is mp4, at most 95 MB and 30
+         *     minutes (`MediaAsset`'s `x-media-limits`). An mp4 file is a video when
+         *     it has a picture track, and audio when it has none. Validation order is
+         *     the transport size → magic bytes → the size of the kind → duration, so
+         *     an oversized upload is cut off before anything is parsed.
+         *
+         *     An mp4 may take 15 minutes to arrive. One upload larger than audio may
+         *     be is taken at a time; another answers `429 UPLOAD_BUSY`.
+         *
          *     **Never trusts the `Content-Type` header or the file extension**
          *     (§11.1): the type comes from sniffing, and the duration from probing
          *     the container. An image's pixel size is read from its header; an image
@@ -2295,7 +3012,7 @@ export interface paths {
          * Replace a library file without changing published versions
          * @description Creates a new immutable file of the same kind, retaining the old owner's
          *     display name and default play limit. Repoints that owner's editable
-         *     questions and bank or draft-owned groups atomically. Published versions,
+         *     questions, bank or draft-owned groups, words and lessons atomically. Published versions,
          *     other owners' rows and import review documents retain the old live file.
          *     The old file leaves the library but remains readable and bindable.
          *
@@ -2306,9 +3023,9 @@ export interface paths {
          *     nothing restores it, and `previous.url` is the chance to download it.
          *     Missing, foreign, deleted and already replaced IDs answer the same 404
          *     before multipart bytes are read, after routing, authentication and header validation.
-         *     Audio is mp3 or m4a, at most 50 MB and 5 minutes; an image is png,
-         *     jpg or webp, at most 10 MB (MediaAsset's x-media-limits). Identification
-         *     and streamed validation match uploadMedia; kind is checked before storage.
+         *     The types and limits are uploadMedia's (MediaAsset's x-media-limits), and
+         *     so are identification, streamed validation, the time an mp4 may take and
+         *     `429 UPLOAD_BUSY`; kind is checked before storage.
          *     Quota is the old owner's: the library with the new file in it, and the
          *     old file only while something still uses it, so a replacement that
          *     published versions hold needs room for both files. Every changed group
@@ -2342,8 +3059,8 @@ export interface paths {
         /**
          * @description Soft-deletes an unreferenced asset: it leaves the library at once and
          *     its object is removed from storage seven days after nothing uses it,
-         *     which `deleteMedia` has just checked for published versions and
-         *     independent groups. Nothing restores it; the answer's `url` is the
+         *     which `deleteMedia` has just checked for published versions,
+         *     independent groups, words and lessons. Nothing restores it; the answer's `url` is the
          *     chance to download it. A file a live question outside any group still
          *     attaches keeps counting toward the quota (`listMedia`'s
          *     `usage.heldBytes`) and is removed seven days after that stops.
@@ -2502,6 +3219,11 @@ export interface paths {
          *     close, or `closeNow`, leaves every attempt in progress where it is, and
          *     an attempt whose deadline has already passed is over and is not
          *     revived. Each attempt moved is audited as `attempt.extended`.
+         *
+         *     An assignment with `courseLesson` follows its course: a change to the
+         *     version, the targets, the window, the mode, the duration, the attempts or
+         *     the shuffling is refused with `ASSIGNMENT_MANAGED_BY_COURSE`. Sending the
+         *     stored values passes, and every other field stays editable.
          */
         patch: operations["updateAssignment"];
         trace?: never;
@@ -5363,6 +6085,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/ai/words/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pick the words of a text worth learning
+         * @description Picks the words a student at `level` needs to understand the text, in
+         *     the order the text uses them, each with its meaning and a new example
+         *     sentence. Reads nothing stored and writes nothing: the teacher adds
+         *     the ones they keep with `addWord`, which answers `409 WORD_EXISTS`
+         *     for a word the list has. Only the text and the settings of the request
+         *     are sent to the provider.
+         *
+         *     Reserves the call's ceiling before it reaches the provider and settles
+         *     what the provider billed after; `usage` says what it cost.
+         */
+        post: operations["generateWords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teacher/ai/attempts/{attemptId}/answers/{questionId}/score-suggestion": {
         parameters: {
             query?: never;
@@ -5902,6 +6652,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/app/flashcards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the student has to practise
+         * @description Over the lists of the active classes the student is in. New words arrive at
+         *     the class's daily number, in the list's order. With one list in two classes
+         *     the larger number counts, not the sum. Words met before are never capped.
+         */
+        get: operations["getFlashcards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/flashcards/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cards to practise now
+         * @description At most 50, over every list of the student's unless one is named. Reading
+         *     writes nothing, so a card comes back until it is graded.
+         */
+        get: operations["getFlashcardSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/flashcards/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade a word
+         * @description The server works out when the word comes back; the client sends the grade
+         *     alone. The day counts as practised in the student's time zone.
+         *
+         *     `reviewId` is made by the client, one for each grade. Sending the same one
+         *     again answers as the first time and changes nothing, so a grade that may not
+         *     have arrived can be sent again.
+         *
+         *     With `lessonId`, the grade that leaves no word of the lesson's list ungraded
+         *     also completes the lesson.
+         */
+        post: operations["reviewFlashcard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The student's courses
+         * @description The published courses of their active classes: those with lessons left
+         *     first, then by title.
+         */
+        get: operations["listStudentCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/courses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One course, and what of it is open
+         * @description What has opened to a student stays open: a lesson published later, or a
+         *     start day moved later, closes nothing they had reached. 404 unless an
+         *     active class of theirs has the course and it is published.
+         */
+        get: operations["getStudentCourse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/lessons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One lesson
+         * @description Reading it changes nothing. 404 for a draft and for a lesson of a course
+         *     that `getStudentCourse` does not give the student.
+         */
+        get: operations["getStudentLesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/lessons/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a lesson as done
+         * @description For a reading, a video or a recording; any other kind answers 400. A
+         *     flashcards lesson is done when each of its words has been graded once, and
+         *     a test lesson when the test is handed in. Doing it again changes nothing
+         *     and answers the same. Nothing takes it back.
+         */
+        post: operations["completeLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/app/media/{assetId}/url": {
         parameters: {
             query?: never;
@@ -5915,7 +6829,9 @@ export interface paths {
          * Mint a short-lived signed URL
          * @description 10-minute signature, minted per request (§11.2). A student may only mint
          *     a URL for an asset reachable from an attempt they own — checked against
-         *     the version questions, not by asset id alone.
+         *     the version questions, not by asset id alone — or for the recording of
+         *     a word in a list one of their classes practises, or for what a lesson
+         *     open to them plays, shows or practises.
          *
          *     The client fetches this **before** enabling the play button, never inside
          *     the click handler: iOS Safari requires `.play()` to run synchronously in
@@ -6257,13 +7173,13 @@ export interface paths {
         };
         /**
          * The caller's notification switches
-         * @description All five switches, whatever the caller's role. One the caller never
-         *     saved answers its default: `inApp` true and `email` false.
+         * @description Every switch, whatever the caller's role. One the caller never saved
+         *     answers its default, as `NotificationEvent` gives it.
          */
         get: operations["getNotificationPreferences"];
         /**
          * Replace the caller's notification switches
-         * @description Takes all five switches at once, each event exactly once and in any
+         * @description Takes every switch at once, each event exactly once and in any
          *     order, and stores them for the caller. A client that draws only some
          *     of them sends the others back as it read them.
          */
@@ -6897,7 +7813,7 @@ export interface components {
          *     be sent again.
          * @enum {string}
          */
-        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
+        ErrorCode: "INVALID_CREDENTIALS" | "ACCOUNT_NOT_PROVISIONED" | "ACCOUNT_DISABLED" | "EMAIL_NOT_VERIFIED" | "PASSWORD_REQUIRED" | "PASSWORD_UNCHANGED" | "IDENTITY_ALREADY_LINKED" | "LAST_LOGIN_METHOD" | "SET_PASSWORD_LINK_INVALID" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "SESSION_IS_CURRENT" | "JOIN_CODE_INVALID" | "JOIN_CODE_EXPIRED" | "JOIN_CODE_EXHAUSTED" | "JOIN_CODE_REVOKED" | "CLASS_ARCHIVED" | "TERM_OVERLAPS" | "NO_CURRENT_TERM" | "SESSION_IN_SERIES" | "SESSION_HAS_ATTENDANCE" | "SESSION_NOT_STARTED" | "SESSION_CANCELLED" | "EMAIL_TAKEN" | "STUDENT_SHARED" | "ROLE_NAME_TAKEN" | "ROLE_LIMIT_REACHED" | "ROLE_NOT_ASSIGNABLE" | "SEAT_LIMIT" | "TEACHER_LIMIT" | "STORAGE_LIMIT" | "ROLE_LOCKED" | "STUDENT_NEEDS_TAKE_TESTS" | "KEY_NOT_GRANTABLE" | "CANNOT_ACT_ON_SELF" | "TARGET_ROLE_NOT_ALLOWED" | "LAST_ADMIN" | "USER_OWNS_CONTENT" | "USER_NOT_DISABLED" | "INVALID_RECIPIENT" | "RESOURCE_REFERENCED" | "RESOURCE_NOT_ARCHIVED" | "VERSION_IS_CURRENT" | "TEST_NOT_PUBLISHED" | "TEST_ARCHIVED" | "GROUP_OUTLINE_REQUIRED" | "GROUP_CONFLICT" | "PUBLISH_VALIDATION_FAILED" | "STALE_WRITE" | "PLAY_ID_CONFLICT" | "QUESTION_REFERENCED" | "MEDIA_REFERENCED" | "MEDIA_TYPE_UNSUPPORTED" | "MEDIA_TOO_LARGE" | "MEDIA_TOO_LONG" | "MEDIA_UNREADABLE" | "MEDIA_KIND_MISMATCH" | "UPLOAD_BUSY" | "MEDIA_QUOTA_EXCEEDED" | "IMAGE_DIMENSIONS" | "WORD_EXISTS" | "WORD_LIST_IN_USE" | "WORD_LIST_FULL" | "WORD_IMPORT_FILE_UNREADABLE" | "WORD_IMPORT_EMPTY" | "WORD_IMPORT_TOO_LARGE" | "WORD_IMPORT_TOO_MANY_ROWS" | "COURSE_ASSIGNED" | "COURSE_FULL" | "COURSE_HAS_NO_LESSON" | "COURSE_NOT_PUBLISHED" | "LESSON_INCOMPLETE" | "LESSON_LOCKED" | "LESSON_REFERENCE_NOT_OWNED" | "OUTLINE_MISMATCH" | "SHARE_OWNER_ONLY" | "SHARE_READ_ONLY" | "EDIT_CONTEXT_REQUIRED" | "MEDIA_IN_USE_ELSEWHERE" | "MESSAGING_NOT_ALLOWED" | "ATTACHMENT_HAS_MACROS" | "IMPORT_CONFLICT" | "IMPORT_QUOTA_EXCEEDED" | "IMPORT_BUSY" | "IMPORT_SOURCE_INVALID" | "IMPORT_SOURCE_TOO_LARGE" | "IMPORT_SOURCE_UNSUPPORTED" | "IMPORT_NOT_READY" | "IMPORT_NOT_PROCESSED" | "IMPORT_PROCESSING_UNAVAILABLE" | "IMPORT_FILES_REMOVED" | "ASSIGNMENT_NOT_OPEN" | "ASSIGNMENT_NOT_CLOSED" | "ASSIGNMENT_CLOSED" | "ATTEMPT_LIMIT_REACHED" | "ATTEMPT_CLOSED" | "ATTEMPT_IN_PROGRESS" | "ATTEMPT_VOIDED" | "SESSION_SUPERSEDED" | "DEADLINE_PASSED" | "DEADLINE_NOT_REACHED" | "GRADING_INCOMPLETE" | "ANSWER_REMOVED" | "GRADE_NEEDS_BAND" | "GRADE_CRITERIA_INCOMPLETE" | "GRADE_NEEDS_POINTS" | "GRADE_BAND_NOT_ALLOWED" | "VERSION_LOCKED" | "ASSIGNMENT_LOCKED" | "ASSIGNMENT_MANAGED_BY_COURSE" | "AI_OFF" | "AI_PAUSED" | "AI_READ_OFF" | "AI_CREDITS_EXHAUSTED" | "AI_UNAVAILABLE" | "AI_REQUESTS_OFF" | "AI_REQUEST_PENDING" | "AI_REQUEST_DECIDED" | "AI_REQUEST_EXPIRED" | "AI_ALLOWANCE_BELOW_USE" | "EXPORT_TOO_LARGE" | "EXPORT_IN_PROGRESS" | "EXPORT_UNAVAILABLE" | "EXPORT_OFF" | "USER_IMPORT_FILE_TOO_LARGE" | "USER_IMPORT_FILE_UNREADABLE" | "USER_IMPORT_FILE_EMPTY" | "USER_IMPORT_TOO_MANY_ROWS" | "USER_IMPORT_COLUMNS" | "USER_IMPORT_NOTHING_TO_CREATE" | "SHEET_UNAVAILABLE" | "CSV_NOT_UTF8" | "XLSX_MACROS" | "XLSX_ENCRYPTED" | "SIGN_IN_POLICY_LOCKOUT" | "PASSWORD_SIGN_IN_DISABLED" | "GOOGLE_SIGN_IN_DISABLED" | "GOOGLE_DOMAIN_NOT_ALLOWED" | "MAINTENANCE" | "MAINTENANCE_SCHEDULED" | "VALIDATION_FAILED" | "REQUEST_INCOMPLETE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "RATE_LIMITED" | "INTERNAL";
         /**
          * @description Extracted so a response carrying the envelope AND something else can
          *     reference it without composing over a closed schema (issue #41).
@@ -7799,6 +8715,20 @@ export interface components {
              */
             testId?: string | null;
         };
+        /** @description A word whose recording is the file, with the list that holds it. */
+        ReferencingWord: {
+            id: components["schemas"]["Uuid"];
+            term: string;
+            listId: components["schemas"]["Uuid"];
+            listName: string;
+        };
+        /** @description A lesson that plays the file or shows it in its text, with its course. A draft lesson counts as a published one does. */
+        ReferencingLesson: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            courseId: components["schemas"]["Uuid"];
+            courseTitle: string;
+        };
         /**
          * @description What still references a row whose permanent delete answered
          *     `RESOURCE_REFERENCED`, carried as `details.referencedBy` by
@@ -7814,6 +8744,10 @@ export interface components {
         MediaReplacementCounts: {
             questions: number;
             groups: number;
+            /** @description Words of word lists that are not deleted. */
+            words: number;
+            /** @description Lessons of courses that are not deleted, each counted once. */
+            lessons: number;
         };
         MediaReplacement: {
             asset: components["schemas"]["LibraryAsset"];
@@ -7823,9 +8757,9 @@ export interface components {
              *     server from before files were kept for the tests that use them.
              */
             previous?: components["schemas"]["MediaRetirement"];
-            /** @description Distinct live question rows and groups actually changed; question rows differ from LibraryAsset.questionCount's derived usage. */
+            /** @description Distinct live question rows, groups, words and lessons actually changed; question rows differ from LibraryAsset.questionCount's derived usage. */
             repointed: components["schemas"]["MediaReplacementCounts"];
-            /** @description Other owners' live question rows and groups still using the old asset; excludes versions, import reviews and late same-owner bindings. */
+            /** @description Other owners' live question rows, groups, words and lessons still using the old asset; excludes versions, import reviews and late same-owner bindings. */
             left: components["schemas"]["MediaReplacementCounts"];
         };
         /**
@@ -7868,13 +8802,13 @@ export interface components {
         LibraryAsset: {
             id: components["schemas"]["Uuid"];
             /** @enum {string} */
-            kind: "image" | "audio";
+            kind: "image" | "audio" | "video";
             /** @description Short-lived signed URL (§11.2). */
             url: string;
             /** @enum {string} */
-            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp";
+            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
             bytes: number;
-            /** @description Audio only. */
+            /** @description Audio and video only. */
             durationMs?: number | null;
             originalFilename: string;
             createdAt: components["schemas"]["Timestamp"];
@@ -7887,11 +8821,11 @@ export interface components {
              * @description The default play limit stored with this audio, for a client to
              *     start a question's own limit from when it attaches the file; the
              *     server applies it to nothing. `0` is unlimited and `null` is not
-             *     set. Always `null` for an image.
+             *     set. Always `null` for an image or a video.
              */
             defaultMaxPlays: number | null;
             /**
-             * @description An image's width in pixels. `null` for audio, and for an image
+             * @description An image's width in pixels. `null` for audio and video, and for an image
              *     whose header could not be read; `width` and `height` are `null`
              *     together.
              */
@@ -7913,28 +8847,52 @@ export interface components {
              *     so the blocked-delete dialog can name them (A-07).
              */
             usedIn?: components["schemas"]["ReferencingTest"][];
+            /**
+             * @description How many words of word lists that are not deleted have the file as
+             *     their recording, whoever owns the list. Non-zero blocks delete.
+             */
+            wordCount: number;
+            /**
+             * @description How many lessons of courses that are not deleted play the file or
+             *     show it in their text, each counted once, whoever owns the course.
+             *     Non-zero blocks delete.
+             */
+            lessonCount: number;
+            /**
+             * @description The words behind `wordCount` in lists of the file's own owner, by
+             *     list name then term. Another owner's are only counted.
+             */
+            usedInWords: components["schemas"]["ReferencingWord"][];
+            /**
+             * @description The lessons behind `lessonCount` in courses of the file's own
+             *     owner, by course title then lesson title. Another owner's are only
+             *     counted.
+             */
+            usedInLessons: components["schemas"]["ReferencingLesson"][];
         };
         /**
          * @description How many files of the caller's library each tab holds for the CURRENT
          *     search, ignoring the `kind` and `unused` filters themselves, so that
          *     choosing a tab does not zero the others. `unused` counts the files
-         *     whose `questionCount` is zero.
+         *     that no live question, word or lesson uses: `questionCount`,
+         *     `wordCount` and `lessonCount` are all zero.
          */
         MediaFacets: {
             all: number;
             audio: number;
             image: number;
+            video: number;
             unused: number;
         };
         /**
          * @description What the caller's library holds, beside the quota an upload is
-         *     measured against. `audioBytes` and `imageBytes` are the files in the
-         *     library, whatever the search and the filters.
+         *     measured against. `audioBytes`, `imageBytes` and `videoBytes` are the
+         *     files in the library, whatever the search and the filters.
          *
-         *     A file that was replaced or deleted leaves those two figures but not
+         *     A file that was replaced or deleted leaves those three figures but not
          *     the quota while anything still uses it: a published test version, or
          *     content of another owner. `heldBytes` is those files, and the quota
-         *     check counts `audioBytes + imageBytes + heldBytes`.
+         *     check counts `audioBytes + imageBytes + videoBytes + heldBytes`.
          *
          *     Seven days after nothing uses a replaced or deleted file it is removed
          *     from storage for good. `pendingBytes` is the files waiting for that and
@@ -7951,6 +8909,8 @@ export interface components {
             audioBytes: number;
             /** Format: int64 */
             imageBytes: number;
+            /** Format: int64 */
+            videoBytes: number;
             /**
              * Format: int64
              * @description The most one owner's library may hold, as the deployment sets it.
@@ -8027,6 +8987,11 @@ export interface components {
             integrity: components["schemas"]["IntegrityPolicy"];
             /** @description The teacher's note for the students, plain text. Null or absent when there is none. */
             studentNote?: string | null;
+            /** @description The lesson this test belongs to, which the intro leads back to. Absent outside a course. */
+            courseLesson?: {
+                courseId: components["schemas"]["Uuid"];
+                lessonId: components["schemas"]["Uuid"];
+            };
             /** @description Any question audio or shared recording on the assigned frozen version. */
             hasAudio: boolean;
             /** @description A shared recording has one allowance across its group's questions; absent means false for legacy readers. */
@@ -8325,8 +9290,10 @@ export interface components {
         UserContentTransferResult: {
             /**
              * @description What changed owner, counted as `ownedContent` counts it: every
-             *     class, and every test, question, question group, question set and
-             *     media asset not deleted, and every assignment. Deleted rows move
+             *     class, and every test, question, question group, question set, word
+             *     list, course and media asset not deleted, and every assignment. A
+             *     word list's words and a course's units and lessons go with it,
+             *     uncounted. Deleted rows move
              *     too, uncounted. Grants to the moved tests and sets move with them;
              *     a grant to the recipient, who now owns the content, is deleted.
              */
@@ -8336,6 +9303,8 @@ export interface components {
                 questions: number;
                 questionGroups: number;
                 questionSets: number;
+                wordLists: number;
+                courses: number;
                 media: number;
                 assignments: number;
             };
@@ -9153,13 +10122,18 @@ export interface components {
             /** @description The test's time limit for the student, their override included; `null` for none. */
             durationMinutes: number | null;
         };
-        /** @enum {string} */
-        MediaKind: "image" | "audio";
+        /**
+         * @description `video` belongs to a course's video lesson and to nothing else: a
+         *     question, a question group and a word refuse one, so no test a student
+         *     takes carries it.
+         * @enum {string}
+         */
+        MediaKind: "image" | "audio" | "video";
         /**
          * @description A stored file as a question, a preview and a student's paper carry it.
          *     `x-media-limits` is what an upload may be (§11.1): audio of at most
-         *     `audioBytes` and `durationMs`, an image of at most `imageBytes`. The
-         *     server's constants and the web's pre-check are tested against it.
+         *     `audioBytes` and `durationMs`, an image of at most `imageBytes`, a
+         *     video of at most `videoBytes` and `videoDurationMs`. The server's constants and the web's pre-check are tested against it.
          */
         MediaAsset: {
             id: components["schemas"]["Uuid"];
@@ -9172,10 +10146,14 @@ export interface components {
              */
             url: string;
             /** @enum {string} */
-            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp";
-            /** @description At most `audioBytes` for audio, and `imageBytes` for an image. */
+            mimeType: "audio/mpeg" | "audio/mp4" | "audio/aac" | "image/png" | "image/jpeg" | "image/webp" | "video/mp4";
+            /** @description At most `audioBytes` for audio, `imageBytes` for an image and `videoBytes` for a video. */
             bytes: number;
-            /** @description Audio only, and always present for audio. Probed server-side (§11.1). */
+            /**
+             * @description Audio and video only, and always present for them: at most
+             *     `durationMs` for audio and `videoDurationMs` for a video. Probed
+             *     server-side (§11.1).
+             */
             durationMs?: number | null;
             originalFilename: string;
             createdAt: components["schemas"]["Timestamp"];
@@ -10928,6 +11906,14 @@ export interface components {
             pendingManualCount?: number;
             /** @description Handed-in attempts with a manual answer still unmarked (G-09's "Chờ chấm"). */
             pendingGradingCount?: number;
+            /** @description The course's test lesson this assignment delivers. Absent for any other assignment. */
+            courseLesson?: components["schemas"]["AssignmentCourseLesson"];
+        };
+        AssignmentCourseLesson: {
+            courseId: components["schemas"]["Uuid"];
+            courseTitle: string;
+            /** @description The lesson's place in the course, counted over every unit. */
+            lessonNo: number;
         };
         DuplicateAssignmentInput: {
             /** @description The classes the copy is assigned to. May be empty, since the copy is a draft and is given its targets later. */
@@ -11683,6 +12669,43 @@ export interface components {
             options?: string[];
         };
         /**
+         * @description A text to pick words from, and nothing else: no list, class or student
+         *     is named, and none is sent to the provider.
+         */
+        AiWordsRequest: {
+            text: string;
+            /**
+             * @description How many words to pick, at most.
+             * @enum {integer}
+             */
+            count: 8 | 12 | 20;
+            /**
+             * @description The students' level. The words are ones a student at it is likely not to know.
+             * @enum {string}
+             */
+            level: "a2" | "b1" | "b2";
+            meaningLanguage: components["schemas"]["AiLanguage"];
+        };
+        /**
+         * @description A suggested word, within the limits `addWord` takes, so the
+         *     teacher adds it as it is or after changing it.
+         */
+        AiWord: {
+            /** @description In its dictionary form. */
+            term: string;
+            /** @description `null` for a word that is none of them, such as a set phrase. */
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            level: components["schemas"]["QuestionLevel"];
+            /** @description The word's sense in the text, in `meaningLanguage`. */
+            meaning: string;
+            /** @description A new English sentence, not one from the text. */
+            example: string;
+        };
+        AiWordsResult: {
+            items: components["schemas"]["AiWord"][];
+            usage: components["schemas"]["AiUsage"];
+        };
+        /**
          * @description For a short answer `score` is one of the multiples of 0.5 from 0 to
          *     the question's points: what the model proposed is moved to the nearest
          *     one. For an essay `band` is present and `score` is what the band gives,
@@ -11955,6 +12978,7 @@ export interface components {
          *     | `message.received` | a teacher | `senderName`, `count`, `excerpt`, for a student's thread or a colleague's; never `className` |
          *     | `message.from_teacher` | a student | `senderName`, `count`, `excerpt`, and `className` for an announcement |
          *     | `summary.weekly` | a teacher | `count`, `toGrade`, `flagged`, `classNames` |
+         *     | `practice.reminder` | a student | `count` |
          *
          *     A message item is one per reader per thread: it is written again,
          *     unread, with the new `count` while the thread stays unread, and marked
@@ -11962,6 +12986,11 @@ export interface components {
          *     `id` and `createdAt`, so it lists first, and once it was read its
          *     `count` starts again from the next message. `excerpt` is the newest
          *     message's first 80 characters; it lives only in the reader's own bell.
+         *
+         *     `practice.reminder` is written at most once on each of the student's own
+         *     days, from 19:00 on, when they have flashcards due, have graded none that
+         *     day, and a class of theirs has the reminder on for one of those lists
+         *     (`WordListClass.dailyReminder`).
          *
          *     The three `ai.*` kinds are for the teacher's bell. `ai.credit_request`
          *     is written for every holder of `ai.credits.manage`, who reads it in the
@@ -11972,7 +13001,7 @@ export interface components {
          *     the kind stays so that the notifications it wrote still read.
          * @enum {string}
          */
-        NotificationKind: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "class.joined" | "join_codes.rotated" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "result.ready" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly";
+        NotificationKind: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "class.joined" | "join_codes.rotated" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "result.ready" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly" | "practice.reminder";
         /**
          * @description The console that reads a notification, and so which of the caller's
          *     notifications a bell counts, lists and clears. Which kinds each one
@@ -11989,7 +13018,8 @@ export interface components {
         /**
          * @description One switch of the notification settings. `attempt.submitted`,
          *     `attempt.flagged` and `assignment.closing` are the teacher's;
-         *     `assignment.due_soon` and `result.ready` the student's;
+         *     `assignment.due_soon`, `result.ready` and `practice.reminder` the
+         *     student's;
          *     `message.received` both ("New message" for a teacher, covering a
          *     student's and a colleague's messages, "Messages from teachers" for a
          *     student). A switch governs the kind of the same name,
@@ -11997,20 +13027,23 @@ export interface components {
          *     `assignment.extended`, and `message.received` also governs
          *     `message.from_teacher`. `summary.weekly` is the teacher's Monday
          *     summary, by email and, when its in-app switch is on, in the bell.
+         *     `practice.reminder` has no email: its `email` is kept as any other
+         *     switch's is, and nothing is ever sent for it.
          *
          *     Each switch covers both channels for a student (DG-82): a student's
          *     `inApp` and `email` are always equal. A teacher's two columns are
          *     separate, with the deck's defaults: in app on and email off for
          *     `attempt.submitted` and `assignment.closing`, both on for
          *     `attempt.flagged` and `message.received`, in app off and email on
-         *     for `summary.weekly`. `class.joined`
+         *     for `summary.weekly`, and in app on and email off for
+         *     `practice.reminder`, which a teacher is not asked about. `class.joined`
          *     `join_codes.rotated`, `class.teacher_changed`, `content.shared` and
          *     `test.published_by_collaborator` have no switch: the sharer's "Send a
          *     notification" decides the first, and the owner always hears of the
          *     second.
          * @enum {string}
          */
-        NotificationEvent: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "assignment.due_soon" | "result.ready" | "message.received" | "summary.weekly";
+        NotificationEvent: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "assignment.due_soon" | "result.ready" | "message.received" | "summary.weekly" | "practice.reminder";
         /**
          * @description What the client builds a notification's sentence from. One closed set
          *     of fields for every kind; `NotificationKind` says which of them a kind
@@ -12020,7 +13053,7 @@ export interface components {
         NotificationParams: {
             /** @description The title of the test the assignment gives. */
             title?: string;
-            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), classes whose pre-v0.8.0 join code was replaced at start-up (`join_codes.rotated`, no longer written), or classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`). */
+            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), classes whose pre-v0.8.0 join code was replaced at start-up (`join_codes.rotated`, no longer written), or classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`), or flashcards due today (`practice.reminder`). */
             count?: number;
             /** @description Of the papers handed in, those with an answer waiting for a mark. */
             toGrade?: number;
@@ -12077,12 +13110,12 @@ export interface components {
             /**
              * @description `assignment`, `attempt`, `grading`, `classes`, `sharedWithMe`,
              *     `test`, `messages` and `dashboard` are pages of the teaching workspace;
-             *     `result`, `studentAssignment` and `studentMessages` are the
-             *     student's result, the student's page of an assignment and the
-             *     student's Messages.
+             *     `result`, `studentAssignment`, `studentMessages` and `flashcards` are
+             *     the student's result, the student's page of an assignment, the
+             *     student's Messages and the student's flashcards.
              * @enum {string}
              */
-            route: "assignment" | "attempt" | "grading" | "classes" | "result" | "studentAssignment" | "sharedWithMe" | "test" | "messages" | "studentMessages" | "dashboard";
+            route: "assignment" | "attempt" | "grading" | "classes" | "result" | "studentAssignment" | "sharedWithMe" | "test" | "messages" | "studentMessages" | "dashboard" | "flashcards";
             assignmentId?: components["schemas"]["Uuid"];
             attemptId?: components["schemas"]["Uuid"];
             /** @description Present for `test`. */
@@ -12511,7 +13544,8 @@ export interface components {
             latestId: string | null;
         };
         /**
-         * @description What the caller may do with a test or a question set (D4). `owner` is
+         * @description What the caller may do with a test, a question set, a word list or a
+         *     course (D4). `owner` is
          *     the content's owner, and anyone holding `scope.all`; `edit` and `use`
          *     are a share's two levels, Can edit and Can use. A client tells the
          *     owner from `owner.id`, never from this, because `scope.all` reads as
@@ -12529,6 +13563,11 @@ export interface components {
          *     A caller who cannot read the content gets `404`. A reader without the
          *     right gets `403` with `SHARE_READ_ONLY` (a use grant writing) or
          *     `SHARE_OWNER_ONLY` (an owner's action).
+         *
+         *     A caller who can read a course also reads, as `use`, the word lists of
+         *     its published flashcards lessons and the published versions of its
+         *     published lessons' tests, and may assign both. A test's draft stays
+         *     closed to them, as `404`.
          * @enum {string}
          */
         ContentAccess: "owner" | "edit" | "use";
@@ -12542,7 +13581,7 @@ export interface components {
          * @description What a share gives. Later releases add values; a client treats an unknown one as a row it cannot open.
          * @enum {string}
          */
-        ShareKind: "test" | "question_set";
+        ShareKind: "test" | "question_set" | "word_list" | "course";
         /**
          * @description Can use (read, assign, copy) or Can edit (also change and publish). See `ContentAccess`.
          * @enum {string}
@@ -12580,7 +13619,7 @@ export interface components {
         };
         ShareCreate: {
             kind: components["schemas"]["ShareKind"];
-            /** @description The test or the question set, as `kind` says. */
+            /** @description The test, question set, word list or course, as `kind` says. */
             resourceId: components["schemas"]["Uuid"];
             granteeIds: components["schemas"]["Uuid"][];
             access: components["schemas"]["ShareAccess"];
@@ -12620,12 +13659,12 @@ export interface components {
             shareId: components["schemas"]["Uuid"];
             kind: components["schemas"]["ShareKind"];
             resourceId: components["schemas"]["Uuid"];
-            /** @description The test's title or the set's name, read now. */
+            /** @description The title or the name of what is shared, read now. */
             name: string;
             owner: components["schemas"]["SharedWithMeOwner"];
             access: components["schemas"]["ShareAccess"];
             sharedAt: components["schemas"]["Timestamp"];
-            /** @description A question set's live questions; `null` for a test. */
+            /** @description A question set's live questions; `null` for any other kind. */
             questionCount: number | null;
         };
         /** @description Live grants to the caller per tab, before `kind` and with `q`. */
@@ -12633,6 +13672,685 @@ export interface components {
             all: number;
             test: number;
             questionSet: number;
+            wordList: number;
+            course: number;
+        };
+        /**
+         * @description Whether students may see a course or a lesson. A lesson needs both its own and its course's to be `published`.
+         * @enum {string}
+         */
+        LearnStatus: "draft" | "published";
+        /**
+         * @description What a lesson is, fixed when it is made.
+         *
+         *     | Kind | Must hold to be published | May also hold |
+         *     |---|---|---|
+         *     | `reading` | `body` | |
+         *     | `video` | a video | `body` |
+         *     | `listening` | an audio file | `body` |
+         *     | `flashcards` | a word list | |
+         *     | `test` | a test | |
+         * @enum {string}
+         */
+        LessonKind: "reading" | "video" | "listening" | "flashcards" | "test";
+        /**
+         * @description What a lesson still needs before it can be published.
+         * @enum {string}
+         */
+        LessonMissing: "body" | "media" | "word_list" | "test";
+        /**
+         * @description When a unit opens for a class: with the course, when the unit before it
+         *     is finished, or on `releaseOn`. The lessons of an open unit open one
+         *     after another.
+         * @enum {string}
+         */
+        UnitReleaseRule: "open" | "after_previous" | "on_date";
+        /**
+         * @description `self_paced` leaves the units to their release rules. `unit_per_week` also
+         *     holds each unit back until its week, counted from the day the class starts.
+         * @enum {string}
+         */
+        CoursePace: "self_paced" | "unit_per_week";
+        /** @description A class of the caller's that has the course, with its own start and pace. */
+        CourseClass: {
+            class: components["schemas"]["PersonRef"];
+            /** @description The first day the course is open to the class. */
+            startsOn: components["schemas"]["LocalDate"];
+            pace: components["schemas"]["CoursePace"];
+        };
+        /** @description A card on Courses. */
+        CourseSummary: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            status: components["schemas"]["LearnStatus"];
+            unitCount: number;
+            /** @description Every lesson, drafts included. */
+            lessonCount: number;
+            /** @description The caller's classes that have the course, by name. Another teacher's are not named. */
+            classes: components["schemas"]["PersonRef"][];
+            /**
+             * @description The average, over the active students of those classes, of the share of
+             *     the course's published lessons each has finished. `null` when no class
+             *     has the course, when those classes have no active student, when no lesson
+             *     is published, and for a caller without `people.students.read`.
+             */
+            averageCompletion: number | null;
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the course. */
+            sharedWith: number;
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        /** @description The caller's courses by status, before `status` and with `q`. */
+        CourseCounts: {
+            all: number;
+            published: number;
+            draft: number;
+        };
+        /** @description A course with its units and lessons, in order. */
+        Course: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            description: string | null;
+            status: components["schemas"]["LearnStatus"];
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the course; 0 for a caller who is not its owner and holds no `scope.all`. */
+            sharedWith: number;
+            units: components["schemas"]["CourseUnit"][];
+            createdAt: components["schemas"]["Timestamp"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        CourseUnit: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            releaseRule: components["schemas"]["UnitReleaseRule"];
+            /** @description Set exactly when `releaseRule` is `on_date`. Read in the centre's zone. */
+            releaseOn: components["schemas"]["LocalDate"] | null;
+            lessons: components["schemas"]["CourseLessonRow"][];
+        };
+        /** @description A lesson's line in its course. */
+        CourseLessonRow: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            status: components["schemas"]["LearnStatus"];
+            /** @description What the teacher set, or else the estimate. `null` when there is neither. */
+            minutes: number | null;
+            /** @description The words in a flashcards lesson's list; `null` for any other kind and without a list. */
+            wordCount: number | null;
+            /** @description The questions of a test lesson's current version; `null` for any other kind and without a test. */
+            questionCount: number | null;
+            /** @description What it lacks to be published, and `null` when it is finished. */
+            missing: components["schemas"]["LessonMissing"] | null;
+        };
+        /**
+         * @description A lesson as its teacher edits it. Of `media`, `wordList` and `test` only
+         *     the one its kind uses is ever set.
+         */
+        CourseLesson: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            status: components["schemas"]["LearnStatus"];
+            missing: components["schemas"]["LessonMissing"] | null;
+            /** @description The minutes the teacher set. `null` uses `estimatedMinutes`. */
+            minutes: number | null;
+            /**
+             * @description A reading's words at 200 a minute, or the length of the video or the
+             *     recording, rounded up. `null` for flashcards and tests, and while there
+             *     is nothing to measure.
+             */
+            estimatedMinutes: number | null;
+            body: components["schemas"]["SemanticContent"] | null;
+            /**
+             * @description The files `body` shows, signed for the editor, once each in the order
+             *     they appear. Absent when it shows none; a file that cannot be loaded is
+             *     left out.
+             */
+            contentAssets?: components["schemas"]["MediaAsset"][];
+            media: components["schemas"]["MediaAsset"] | null;
+            wordList: components["schemas"]["LessonWordList"] | null;
+            test: components["schemas"]["LessonTest"] | null;
+            course: components["schemas"]["PersonRef"];
+            unit: components["schemas"]["PersonRef"];
+            access: components["schemas"]["ContentAccess"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        LessonWordList: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            wordCount: number;
+        };
+        /**
+         * @description The test of a test lesson. One with no published version, as the copy of
+         *     a course has at first, has no question to count, and the lesson's
+         *     `missing` is `test` until it is published.
+         */
+        LessonTest: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            /** @description The questions of the test's current version. */
+            questionCount: number;
+        };
+        /** @enum {string} */
+        UnitState: "done" | "open" | "locked";
+        /**
+         * @description `current` is the first open lesson of the course that is not done, and at
+         *     most one lesson is it. `available` is any other open lesson not done yet.
+         * @enum {string}
+         */
+        LessonState: "done" | "current" | "available" | "locked";
+        /**
+         * @description What holds a unit back: the unit before it, a day, or the class's pace.
+         * @enum {string}
+         */
+        UnitLockReason: "after_unit" | "on_date" | "pace";
+        /**
+         * @description A course one of the student's active classes has, as Learn shows it. A
+         *     course two of their classes have is there once, with the class that
+         *     starts it first.
+         */
+        StudentCourseCard: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            class: components["schemas"]["PersonRef"];
+            level: components["schemas"]["QuestionLevel"] | null;
+            /** @description Published lessons the student has finished. */
+            done: number;
+            /** @description The course's published lessons. */
+            total: number;
+            /** @description The `current` lesson, and `null` when every open lesson is done or none is open yet. */
+            upNext: {
+                lessonId: components["schemas"]["Uuid"];
+                lessonTitle: string;
+                unitNo: number;
+                unitTitle: string;
+                lessonNo: number;
+                lessonsInUnit: number;
+            } | null;
+        };
+        /**
+         * @description A course as the student sees it. Drafts are not in it, nor is a unit with
+         *     no published lesson, and neither is counted in any number.
+         */
+        StudentCourse: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            class: components["schemas"]["PersonRef"];
+            /** @description The class's teacher. */
+            teacherName: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            done: number;
+            total: number;
+            units: components["schemas"]["StudentCourseUnit"][];
+        };
+        StudentCourseUnit: {
+            id: components["schemas"]["Uuid"];
+            /** @description Its place among the units the student sees, from 1. */
+            no: number;
+            title: string;
+            state: components["schemas"]["UnitState"];
+            /** @description Set exactly while the unit is `locked`. `after_unit` is the unit numbered one less. */
+            lockReason: components["schemas"]["UnitLockReason"] | null;
+            /** @description The day that opens the unit by itself, in the student's time zone. Set only for `on_date` and `pace`. */
+            opensOn: components["schemas"]["LocalDate"] | null;
+            done: number;
+            total: number;
+            lessons: components["schemas"]["StudentCourseLesson"][];
+        };
+        /** @description A lesson's line in the student's course. */
+        StudentCourseLesson: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            minutes: number | null;
+            /** @description The words of a flashcards lesson's list; `null` for any other kind. */
+            words: number | null;
+            /** @description The questions of a test lesson's test; `null` for any other kind. */
+            questions: number | null;
+            state: components["schemas"]["LessonState"];
+            /** @description Published after the student had finished its unit, and not done yet. */
+            isNew: boolean;
+        };
+        /**
+         * @description A lesson open to the student. Of `media`, `wordList` and `test` only the
+         *     one its kind uses is ever set.
+         */
+        StudentLesson: {
+            id: components["schemas"]["Uuid"];
+            course: components["schemas"]["PersonRef"];
+            unit: {
+                no: number;
+                title: string;
+            };
+            lessonNo: number;
+            lessonsInUnit: number;
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            minutes: number | null;
+            /** @description A reading's text, or the notes under a video or a recording. `getMediaUrl` signs the files it shows. */
+            body: components["schemas"]["SemanticContent"] | null;
+            /** @description The lesson's video or recording, which `getMediaUrl` signs. */
+            media: {
+                assetId: components["schemas"]["Uuid"];
+                /** @enum {string} */
+                kind: "video" | "audio";
+            } | null;
+            wordList: {
+                id: components["schemas"]["Uuid"];
+                words: number;
+            } | null;
+            test: components["schemas"]["StudentLessonTest"] | null;
+            done: boolean;
+            /** @description The lesson after this one in the course, whether it is open or not. `null` on the last. */
+            next: components["schemas"]["PersonRef"] | null;
+        };
+        /**
+         * @description Where the student stands with a test lesson. Everything else about the
+         *     test is the assignment's, read and started as any other.
+         */
+        StudentLessonTest: {
+            assignmentId: components["schemas"]["Uuid"];
+            /**
+             * @description `submitted` until every answer is marked.
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded";
+            /** @description Present only once the student's result page shows it. */
+            score: components["schemas"]["AttemptScore"] | null;
+        };
+        /** @description The student's count in the course after the lesson, and the lesson that follows it. */
+        LessonCompleted: {
+            done: number;
+            total: number;
+            next: components["schemas"]["PersonRef"] | null;
+        };
+        /**
+         * @description How a course is going with the active students of the caller's classes that
+         *     have it, or of one of them. A student in two of the classes counts once.
+         */
+        CourseProgress: {
+            students: number;
+            /** @description As on `CourseSummary`. */
+            averageCompletion: number | null;
+            /** @description The unit that holds the current lesson of most students, the earlier one on a tie. `null` when no student has a current lesson. */
+            currentUnitForMost: {
+                no: number;
+                title: string;
+            } | null;
+            /**
+             * Format: date-time
+             * @description When a student last finished one of its lessons.
+             */
+            lastActivityAt: string | null;
+            /** @description Students with a `CourseAttention` reason. */
+            needAttention: number;
+            /**
+             * @description Each published lesson of the course, in the course's order, with how
+             *     many of `students` have finished it. A draft is not here.
+             */
+            lessons: components["schemas"]["CourseLessonProgress"][];
+        };
+        /** @description A published lesson of a course, and how many of the students counted in `CourseProgress` have finished it. */
+        CourseLessonProgress: {
+            id: components["schemas"]["Uuid"];
+            done: number;
+        };
+        /**
+         * @description Why a student of a course needs a look, the first that holds. None does
+         *     before the class starts, nor once every open lesson is done.
+         *
+         *     `not_started` — no lesson finished three days after the class started, or
+         *     after the student joined it.
+         *     `stuck` — the current lesson has been the same for three days or more.
+         *     `behind_pace` — with `unit_per_week`, the current lesson is in an earlier
+         *     unit than this week's.
+         * @enum {string}
+         */
+        CourseAttention: "not_started" | "stuck" | "behind_pace";
+        /**
+         * @description A class of the caller's that has the course, with its own settings. The
+         *     last three figures are `null` for a caller without `people.students.read`.
+         */
+        CourseClassProgress: {
+            class: components["schemas"]["PersonRef"];
+            /** @description Its students no longer find the course in Learn. */
+            archived: boolean;
+            startsOn: components["schemas"]["LocalDate"];
+            pace: components["schemas"]["CoursePace"];
+            students: number | null;
+            /** @description `null` too when the class has no student or the course no published lesson. */
+            averageCompletion: number | null;
+            needAttention: number | null;
+        };
+        /** @description How one student of a class stands with a course. */
+        CourseStudent: {
+            student: components["schemas"]["PersonRef"];
+            done: number;
+            total: number;
+            /** @description The current lesson, and `null` when there is none. */
+            lesson: components["schemas"]["PersonRef"] | null;
+            reason: components["schemas"]["CourseAttention"] | null;
+            /** @description Days since then for `not_started`, and days on the current lesson for the other two. `null` without a reason. */
+            days: number | null;
+            /** @description Set only for `behind_pace`. */
+            unitsBehind: number | null;
+        };
+        /**
+         * @description A course as a student finds it, with every published lesson open. A
+         *     lesson's content is `getCourseLesson`'s.
+         */
+        CoursePreview: {
+            id: components["schemas"]["Uuid"];
+            title: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            total: number;
+            units: components["schemas"]["CoursePreviewUnit"][];
+        };
+        CoursePreviewUnit: {
+            id: components["schemas"]["Uuid"];
+            no: number;
+            title: string;
+            lessons: components["schemas"]["CoursePreviewLesson"][];
+        };
+        CoursePreviewLesson: {
+            id: components["schemas"]["Uuid"];
+            kind: components["schemas"]["LessonKind"];
+            title: string;
+            minutes: number | null;
+            words: number | null;
+            questions: number | null;
+            /** @description What `previewTest` opens for a test lesson. `null` for any other kind, and for a test with no current version. */
+            test: {
+                id: components["schemas"]["Uuid"];
+                version: number;
+            } | null;
+        };
+        /** @enum {string} */
+        PartOfSpeech: "noun" | "verb" | "adjective" | "adverb" | "phrasal_verb";
+        /**
+         * @description How a word is going with the students practising it, tested in this
+         *     order: `not_started`, none of them has graded it; `mastered`, 70% or
+         *     more know it; `hard`, at least three have graded it and half or more of
+         *     their last grades are Again or Hard; `learning`, the rest. A student
+         *     knows a word whose interval is at least seven days and whose last grade
+         *     was not Again.
+         * @enum {string}
+         */
+        WordBand: "not_started" | "learning" | "hard" | "mastered";
+        /** @description A card on Vocabulary. */
+        WordListSummary: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            wordCount: number;
+            /** @description The caller's classes that have the list, by name. Another teacher's are not named. */
+            classes: components["schemas"]["PersonRef"][];
+            /**
+             * @description The average, over the active students of those classes, of the share of
+             *     the list's words each knows. `null` when no class has the list, when those
+             *     classes have no active student, when the list has no word, and for a
+             *     caller without `people.students.read`.
+             */
+            masteredPercent: number | null;
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the list. */
+            sharedWith: number;
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        /** @description A teacher's list of words, which classes practise as flashcards. Its words are read with `listWords`. */
+        WordList: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            level: components["schemas"]["QuestionLevel"] | null;
+            description: string | null;
+            wordCount: number;
+            access: components["schemas"]["ContentAccess"];
+            owner: components["schemas"]["PersonRef"];
+            /** @description Teachers holding a grant to the list; 0 for a caller who is not its owner and holds no `scope.all`. */
+            sharedWith: number;
+            createdAt: components["schemas"]["Timestamp"];
+            updatedAt: components["schemas"]["Timestamp"];
+        };
+        Word: {
+            id: components["schemas"]["Uuid"];
+            term: string;
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            meaning: string | null;
+            example: string | null;
+            /**
+             * Format: uuid
+             * @description The word's recording. A client reads the word with the browser's own voice when there is none.
+             */
+            audioAssetId: string | null;
+            /**
+             * @description The file of `audioAssetId`, for whoever can read the list, a shared one
+             *     included. `null` without a recording, and when the file can no longer be read.
+             */
+            audio: components["schemas"]["MediaAsset"] | null;
+        };
+        /**
+         * @description A `Word` with how it is going with the active students of the caller's
+         *     classes that have the list. Both figures are `null` when no class has
+         *     the list, and for a caller without `people.students.read`.
+         */
+        WordRow: {
+            id: components["schemas"]["Uuid"];
+            term: string;
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            meaning: string | null;
+            example: string | null;
+            /**
+             * Format: uuid
+             * @description The word's recording. A client reads the word with the browser's own voice when there is none.
+             */
+            audioAssetId: string | null;
+            /**
+             * @description The file of `audioAssetId`, for whoever can read the list, a shared one
+             *     included. `null` without a recording, and when the file can no longer be read.
+             */
+            audio: components["schemas"]["MediaAsset"] | null;
+            knownPercent: number | null;
+            band: components["schemas"]["WordBand"] | null;
+        };
+        /**
+         * @description How a list is going with the active students of the caller's classes that
+         *     have it, or of one of them. `bands` counts the list's words, and its four
+         *     figures add up to `wordCount`.
+         */
+        WordListStats: {
+            studentsAssigned: number;
+            /** @description Those who have graded at least one of its words. */
+            studentsPractising: number;
+            /** @description As on `WordListSummary`. */
+            masteredPercent: number | null;
+            wordCount: number;
+            bands: {
+                notStarted: number;
+                learning: number;
+                hard: number;
+                mastered: number;
+            };
+            /**
+             * @description The word most of these students last graded `again`, and how many did.
+             *     The first in the list's order when several tie, and `null` when there is none.
+             */
+            hardestWord: {
+                id: components["schemas"]["Uuid"];
+                term: string;
+                forgottenBy: number;
+            } | null;
+        };
+        /**
+         * @description A class of the caller's that has the list, with its own settings. The
+         *     last three figures are `null` for a caller without `people.students.read`.
+         */
+        WordListClass: {
+            class: components["schemas"]["PersonRef"];
+            /** @description An archived class keeps the list, and its students no longer practise it. */
+            archived: boolean;
+            /** @enum {integer} */
+            newWordsPerDay: 5 | 10 | 15 | 20;
+            dailyReminder: boolean;
+            students: number | null;
+            /** @description Students with a practised day since Monday, in each one's own time zone. */
+            practisedThisWeek: number | null;
+            /** @description As `masteredPercent`, for this class. `null` too when the class has no student or the list no word. */
+            knownPercent: number | null;
+        };
+        /** @description How one student of a class stands with a list. */
+        WordListStudent: {
+            student: components["schemas"]["PersonRef"];
+            /** @description Words of the list the student has graded at least once. */
+            wordsMet: number;
+            wordsKnown: number;
+            /**
+             * Format: date
+             * @description The last day the student graded a word of any list, in their own time zone; `null` when never.
+             */
+            lastPractisedOn: string | null;
+            practisedThisWeek: boolean;
+        };
+        /** @enum {string} */
+        WordImportReason: "TERM_EMPTY" | "TERM_TOO_LONG" | "PART_OF_SPEECH_UNKNOWN" | "MEANING_TOO_LONG" | "EXAMPLE_TOO_LONG";
+        WordImportRow: {
+            /** @description The line it sits on, counting from 1 and counting the header. */
+            row: number;
+            /** @description As read; cut at 120 characters on a refused row. */
+            term: string;
+            /** @description A `PartOfSpeech`, or on a refused row the text that is not one. */
+            partOfSpeech: string | null;
+            meaning: string | null;
+            /**
+             * @description `skipped` is a word the list has already, or an earlier row has.
+             * @enum {string}
+             */
+            outcome: "added" | "skipped" | "rejected";
+            /** @description Set only on a rejected row. */
+            reason: components["schemas"]["WordImportReason"] | null;
+        };
+        /**
+         * @description What an import did, or with `preview` would do. The three counts cover
+         *     every row. `rows` holds at most 100 of them in the file's order: every
+         *     rejected row up to that number, and then the first of the others.
+         */
+        WordImportResult: {
+            /**
+             * Format: uuid
+             * @description The list the words went into; `null` for the preview of a new list.
+             */
+            listId: string | null;
+            added: number;
+            skipped: number;
+            rejected: number;
+            rows: components["schemas"]["WordImportRow"][];
+            /** @description Some rows are not in `rows`. */
+            rowsTruncated: boolean;
+        };
+        /** @description What a bulk action did, word by word. */
+        WordBulkResult: {
+            done: number;
+            failed: {
+                wordId: components["schemas"]["Uuid"];
+                /**
+                 * @description `not_in_list` — the list does not hold it. The other two are a move the target list refused.
+                 * @enum {string}
+                 */
+                reason: "not_in_list" | "already_in_target" | "target_full";
+            }[];
+        };
+        /**
+         * @description A word as a student practises it. Nothing here tells what other students
+         *     know, whose list it is or who else has it.
+         */
+        Flashcard: {
+            wordId: components["schemas"]["Uuid"];
+            term: string;
+            partOfSpeech: components["schemas"]["PartOfSpeech"] | null;
+            meaning: string | null;
+            example: string | null;
+            /**
+             * Format: uuid
+             * @description The word's recording, for `getMediaUrl`. A client reads the word with the
+             *     browser's own voice when there is none.
+             */
+            audioAssetId: string | null;
+            /** @description The student has never graded it. */
+            isNew: boolean;
+            intervals: components["schemas"]["FlashcardIntervals"];
+        };
+        /**
+         * @description In how many days the card comes back after each grade. After `again` it
+         *     comes back within the session, a minute later.
+         */
+        FlashcardIntervals: {
+            hard: number;
+            good: number;
+            easy: number;
+        };
+        /**
+         * @description How well the student remembered the word.
+         * @enum {string}
+         */
+        FlashcardGrade: "again" | "hard" | "good" | "easy";
+        /**
+         * @description What the student has to practise, over the lists their active classes
+         *     have. A day is the student's own, in their time zone.
+         */
+        FlashcardsHome: {
+            dueToday: {
+                total: number;
+                /** @description Words met before that are due before the day ends. */
+                review: number;
+                /** @description What is left of today's new words. */
+                new: number;
+            };
+            /** @description About how long today's words take, at 20 seconds each. */
+            minutes: number;
+            /** @description The next day with words due. Set only when nothing is due today and some word will be. */
+            nextDue: {
+                on: components["schemas"]["LocalDate"];
+                count: number;
+            } | null;
+            /** @description One entry for each list of each class, by class and then by list. */
+            lists: components["schemas"]["FlashcardList"][];
+            streak: {
+                /** @description Days practised in a row, ending today or yesterday. */
+                current: number;
+                /** @description This week, Monday to Sunday. */
+                week: {
+                    date: components["schemas"]["LocalDate"];
+                    practised: boolean;
+                }[];
+            };
+        };
+        /** @description A list one of the student's classes has. A list two classes have is there twice with the same figures. */
+        FlashcardList: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            class: components["schemas"]["PersonRef"];
+            words: number;
+            /** @description The words whose interval is at least seven days and whose last grade was not `again`. */
+            known: number;
+            /** @description Today's words of this list, met and new together. */
+            due: number;
+        };
+        FlashcardSession: {
+            /** @description The words met before first, the longest due first; then the new ones in their list's order. */
+            cards: components["schemas"]["Flashcard"][];
+            /** @description Words to practise now that did not fit in `cards`. */
+            remaining: number;
+        };
+        /** @description When a graded word comes back. */
+        FlashcardReviewed: {
+            dueAt: components["schemas"]["Timestamp"];
+            /** @description 0 after `again`. */
+            intervalDays: number;
+            known: boolean;
         };
         QuestionSetSummary: {
             id: components["schemas"]["Uuid"];
@@ -13038,6 +14756,76 @@ export interface components {
          *     password sign-in off.
          */
         UserImportRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description `LESSON_LOCKED` — the lesson is not open to the student yet, and none of
+         *     its content is here. `details` names what comes first, all of it on the
+         *     course's own page:
+         *
+         *     | Field | Holds |
+         *     |---|---|
+         *     | `courseId` | the course |
+         *     | `reason` | `after_lesson`, or a `UnitLockReason` |
+         *     | `unitNo` | the number of the lesson's unit |
+         *     | `lesson` | for `after_lesson`, the first lesson to finish, as a `PersonRef` |
+         *     | `afterUnitNo` | for `after_unit`, the number of the unit to finish |
+         *     | `opensOn` | for `on_date` and `pace`, the day the unit opens, as a `LocalDate` |
+         *
+         *     The last three are `null` for the other reasons.
+         */
+        LessonLocked: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description `SHARE_READ_ONLY` — the caller holds a Can use grant on the course. */
+        CourseReadOnly: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description `COURSE_FULL` — a course holds at most 60 units and 500 lessons.
+         *     `details.limit` is `units` or `lessons`.
+         */
+        CourseFull: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description The whole file or text cannot be read, and nothing is added.
+         *     `WORD_IMPORT_FILE_UNREADABLE` — not a table this reader opens: damaged,
+         *     or too large once unpacked. `WORD_IMPORT_EMPTY` — no row but the header.
+         *     `WORD_IMPORT_TOO_MANY_ROWS` — more than 2,000 rows. `CSV_NOT_UTF8`,
+         *     `XLSX_MACROS`, `XLSX_ENCRYPTED` — as `UserImportRefused` has them.
+         *     `WORD_LIST_FULL` — the list would hold more than 2,000 words.
+         */
+        WordImportRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description `SHARE_READ_ONLY` — the caller holds a Can use grant. */
+        WordListReadOnly: {
             headers: {
                 [name: string]: unknown;
             };
@@ -15893,6 +17681,1445 @@ export interface operations {
             };
         };
     };
+    listWordLists: {
+        parameters: {
+            query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["WordListSummary"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 120 characters after trimming. */
+                    name: string;
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description Trimmed; empty is none. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    importNewWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    name: string;
+                    level?: components["schemas"]["QuestionLevel"];
+                    /**
+                     * Format: binary
+                     * @description CSV in UTF-8 or XLSX, at most 2 MiB.
+                     */
+                    file?: string;
+                    /** @description One word a line, its columns separated by tabs. */
+                    text?: string;
+                    firstRowIsHeader: boolean;
+                    /** @description Answer what the import would do, and write nothing. */
+                    preview: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description What it did, or with `preview` would do. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordImportResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            /** @description `WORD_IMPORT_TOO_LARGE` — over 2 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["WordImportRefused"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            /** @description `SHARE_OWNER_ONLY` — the caller holds a grant, not the list. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /**
+             * @description `WORD_LIST_IN_USE`. `details.classes` and `details.lessons` name the
+             *     classes and lessons the caller can read as `PersonRef[]`, and
+             *     `details.others` counts the rest.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** @description `null` removes it. */
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description `null` removes it. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    copyWordList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Copied. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    importWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description CSV in UTF-8 or XLSX, at most 2 MiB.
+                     */
+                    file?: string;
+                    /** @description One word a line, its columns separated by tabs. */
+                    text?: string;
+                    firstRowIsHeader: boolean;
+                    /** @description Answer what the import would do, and write nothing. */
+                    preview: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description What it did, or with `preview` would do. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordImportResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `WORD_IMPORT_TOO_LARGE` — over 2 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["WordImportRefused"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listWords: {
+        parameters: {
+            query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /** @description Needs `people.students.read`; without it the operation answers 403. */
+                band?: components["schemas"]["WordBand"];
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["WordRow"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 120 characters after trimming. */
+                    term: string;
+                    partOfSpeech?: components["schemas"]["PartOfSpeech"] | null;
+                    meaning?: string | null;
+                    example?: string | null;
+                    /** Format: uuid */
+                    audioAssetId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Added. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Word"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `WORD_EXISTS` — the list has this word already, whatever its letter case. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `WORD_LIST_FULL` — the list holds 2,000 words. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bulkWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "move" | "reset_progress" | "delete";
+                    wordIds: components["schemas"]["Uuid"][];
+                    /**
+                     * Format: uuid
+                     * @description For `move` alone.
+                     */
+                    targetListId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Done; `failed` names the words left as they were. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordBulkResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 120 characters after trimming. */
+                    term?: string;
+                    /** @description `null` removes it. */
+                    partOfSpeech?: components["schemas"]["PartOfSpeech"] | null;
+                    /** @description `null` removes it. */
+                    meaning?: string | null;
+                    /** @description `null` removes it. */
+                    example?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description `null` removes it.
+                     */
+                    audioAssetId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Word"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["WordListReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `WORD_EXISTS` — the list has this word already, whatever its letter case. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getWordListStats: {
+        parameters: {
+            query?: {
+                /** @description One class alone. 404 when it is not one of the caller's classes that have the list. */
+                classId?: components["schemas"]["Uuid"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordListStats"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listWordListClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["WordListClass"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addWordListClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    classIds: components["schemas"]["Uuid"][];
+                    /** @enum {integer} */
+                    newWordsPerDay: 5 | 10 | 15 | 20;
+                    dailyReminder: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The named classes as they now are with the list, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["WordListClass"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `CLASS_ARCHIVED` — one of the classes is archived; restore it first. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removeWordListClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the list. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateWordListClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the list. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {integer} */
+                    newWordsPerDay?: 5 | 10 | 15 | 20;
+                    dailyReminder?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordListClass"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listWordListStudents: {
+        parameters: {
+            query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /** @description `false` keeps the students who have not practised this week, `true` the others. */
+                practised?: boolean;
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["WordListStudent"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCourses: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["LearnStatus"];
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["CourseSummary"][];
+                        counts: components["schemas"]["CourseCounts"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Trimmed; 1 to 160 characters after trimming. */
+                    title: string;
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description Trimmed; empty is none. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            /** @description `SHARE_OWNER_ONLY` — the caller holds a grant, not the course. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /**
+             * @description `COURSE_ASSIGNED`. `details.classes` names the classes the caller can
+             *     read as `PersonRef[]`, and `details.others` counts the rest.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    /** @description `null` removes it. */
+                    level?: components["schemas"]["QuestionLevel"] | null;
+                    /** @description `null` removes it. */
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    copyCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Copied. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    publishCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    withFinishedDrafts: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Published. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `COURSE_HAS_NO_LESSON` — no lesson would be published, so nothing is. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listCourseClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CourseClassProgress"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addCourseClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    classIds: components["schemas"]["Uuid"][];
+                    startsOn: components["schemas"]["LocalDate"];
+                    pace: components["schemas"]["CoursePace"];
+                };
+            };
+        };
+        responses: {
+            /** @description The named classes as they now are with the course, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CourseClass"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /**
+             * @description `COURSE_NOT_PUBLISHED` — publish the course first; or `CLASS_ARCHIVED`
+             *     — one of the classes is archived; restore it first.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removeCourseClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the course. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCourseClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                /** @description One of the caller's classes that have the course. Any other answers 404. */
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    startsOn?: components["schemas"]["LocalDate"];
+                    pace?: components["schemas"]["CoursePace"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseClass"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCourseStudents: {
+        parameters: {
+            query?: {
+                /** @description Free-text search. Accent-insensitive (D-11) — `phat am` matches `phát âm`. */
+                q?: components["parameters"]["Query"];
+                /** @description `true` keeps the students with a reason, `false` the others. */
+                attention?: boolean;
+                /**
+                 * @description 1-based page number. Lists are OFFSET-paginated so a client can draw
+                 *     numbered pages (O-20 overrides §13.8's keyset rule for the teacher's
+                 *     lists: at this scale the teacher wants "trang 3 / 26" more than
+                 *     stability under concurrent inserts). A page past the end is an empty
+                 *     `items` with the same `total`.
+                 *
+                 *     Page size is `limit`, declared per operation with its own default -- a
+                 *     media grid wants a different page from a table of tests. The response
+                 *     echoes the size actually used as `pageSize`; compute page counts from
+                 *     that and `total`, never from an assumed size.
+                 */
+                page?: components["parameters"]["Page"];
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+                classId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageInfo"] & {
+                        items: components["schemas"]["CourseStudent"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCourseProgress: {
+        parameters: {
+            query?: {
+                /** @description One class alone. 404 when it is not one of the caller's classes that have the course. */
+                classId?: components["schemas"]["Uuid"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgress"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    previewCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePreview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    saveCourseOutline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    units: {
+                        id: components["schemas"]["Uuid"];
+                        lessonIds: components["schemas"]["Uuid"][];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `OUTLINE_MISMATCH` — a unit or a lesson is missing, named twice, or not of this course. The client reads the course again. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    addCourseUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    releaseRule: components["schemas"]["UnitReleaseRule"];
+                    /** @description Needed with `on_date` and refused without it. */
+                    releaseOn?: components["schemas"]["LocalDate"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseUnit"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["CourseFull"];
+        };
+    };
+    deleteCourseUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCourseUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    releaseRule?: components["schemas"]["UnitReleaseRule"];
+                    releaseOn?: components["schemas"]["LocalDate"];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseUnit"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    kind: components["schemas"]["LessonKind"];
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["CourseFull"];
+        };
+    };
+    getCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCourseLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    status?: components["schemas"]["LearnStatus"];
+                    /** @description `null` removes it. */
+                    body?: components["schemas"]["SemanticContent"] | null;
+                    /** @description `null` goes back to the estimate. */
+                    minutes?: number | null;
+                    /** @description `null` removes it. */
+                    mediaAssetId?: components["schemas"]["Uuid"] | null;
+                    /** @description `null` removes it. */
+                    wordListId?: components["schemas"]["Uuid"] | null;
+                    /** @description `null` removes it. */
+                    testId?: components["schemas"]["Uuid"] | null;
+                    unitId?: components["schemas"]["Uuid"];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["CourseReadOnly"];
+            404: components["responses"]["NotFound"];
+            /** @description `TEST_NOT_PUBLISHED` — the test has no published version. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description `LESSON_INCOMPLETE` — it would be published without what its kind
+             *     needs, and `details.missing` is the `LessonMissing`.
+             *     `LESSON_REFERENCE_NOT_OWNED` — the word list or the test is not the
+             *     course owner's, or does not exist; `details.field` names the field.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     searchTeacherDirectory: {
         parameters: {
             query?: {
@@ -17388,8 +20615,8 @@ export interface operations {
             query?: {
                 kind?: components["schemas"]["MediaKind"];
                 /**
-                 * @description `true` keeps only the files whose `questionCount` is zero. `false`
-                 *     is the same as leaving it out. A file that only a published
+                 * @description `true` keeps only the files whose `questionCount`, `wordCount` and
+                 *     `lessonCount` are all zero. `false` is the same as leaving it out. A file that only a published
                  *     version or an empty group still holds is unused here, and
                  *     `deleteMedia` still refuses it.
                  */
@@ -17455,7 +20682,8 @@ export interface operations {
                  * @description The default play limit to store with the audio, as
                  *     `LibraryAsset.defaultMaxPlays` reads it; `0` is unlimited. Left
                  *     out, none is set. Audio only: sent with a file that turns out to
-                 *     be an image, the upload is refused and nothing is stored.
+                 *     be an image or a video, the upload is refused and nothing is
+                 *     stored.
                  */
                 defaultMaxPlays?: number;
             };
@@ -17498,8 +20726,9 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TOO_LARGE` — over 50 MB, or an image over 10 MB (§11.1).
-             *     The message names the limit that was passed.
+             * @description `MEDIA_TOO_LARGE` — audio over 50 MB, an image over 10 MB or a
+             *     video over 95 MB (§11.1). The message names the limit that was
+             *     passed.
              */
             413: {
                 headers: {
@@ -17510,13 +20739,28 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TYPE_UNSUPPORTED` (not mp3/m4a — §11.1 and §17.3),
-             *     `MEDIA_TOO_LONG` (over 5 minutes), or `MEDIA_UNREADABLE` (sniffed
+             * @description `MEDIA_TYPE_UNSUPPORTED` (none of the types above — §11.1 and
+             *     §17.3), `MEDIA_TOO_LONG` (audio over 5 minutes, or a video over
+             *     30), or `MEDIA_UNREADABLE` (sniffed
              *     correctly but the duration could not be probed — rejected rather
              *     than stored with an unknown duration).
              */
             415: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description `UPLOAD_BUSY` — the server is taking another large video. Nothing
+             *     was stored; the same upload may be sent again after `Retry-After`.
+             */
+            429: {
+                headers: {
+                    /** @description Seconds until the caller may try again. */
+                    "Retry-After": number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17564,8 +20808,9 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TOO_LARGE` — over 50 MB, or an image over 10 MB (§11.1).
-             *     The message names the limit that was passed.
+             * @description `MEDIA_TOO_LARGE` — audio over 50 MB, an image over 10 MB or a
+             *     video over 95 MB (§11.1). The message names the limit that was
+             *     passed.
              */
             413: {
                 headers: {
@@ -17576,8 +20821,9 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TYPE_UNSUPPORTED` (not mp3/m4a — §11.1 and §17.3),
-             *     `MEDIA_TOO_LONG` (over 5 minutes), or `MEDIA_UNREADABLE` (sniffed
+             * @description `MEDIA_TYPE_UNSUPPORTED` (none of the types above — §11.1 and
+             *     §17.3), `MEDIA_TOO_LONG` (audio over 5 minutes, or a video over
+             *     30), or `MEDIA_UNREADABLE` (sniffed
              *     correctly but the duration could not be probed — rejected rather
              *     than stored with an unknown duration). `MEDIA_KIND_MISMATCH` means
              *     the identified file differs from the old asset's kind.
@@ -17616,12 +20862,14 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             /**
-             * @description `MEDIA_REFERENCED` — a published version or independent question group still uses it (§8, §15).
+             * @description `MEDIA_REFERENCED` — a published version, independent question group, word or lesson still uses it (§8, §15).
              *     `details.tests` names those versions as `ReferencingTest[]`,
              *     sorted by title then version (A-07). `details.groups` names protected
              *     draft/bank context as `ReferencingGroup[]`, sorted by title then ID.
-             *     `MEDIA_IN_USE_ELSEWHERE` — a live bank question or draft group of
-             *     another teacher uses it, through a copy or a share.
+             *     `details.words` names words as `ReferencingWord[]` and `details.lessons` lessons as `ReferencingLesson[]`;
+             *     each is absent when there are none.
+             *     `MEDIA_IN_USE_ELSEWHERE` — a live bank question, draft group, word or
+             *     lesson of another teacher uses it, through a copy or a share.
              *     `details.count` says how many; nothing of theirs is named.
              */
             409: {
@@ -17863,7 +21111,8 @@ export interface operations {
              *     attempt exists, so the mode cannot; `ASSIGNMENT_CLOSED` —
              *     the assignment is closed and the window would open it again, so it
              *     is reopened with `reopenAssignment`; `VERSION_LOCKED` — attempts
-             *     exist, so the version cannot be changed; or `TEST_NOT_PUBLISHED`.
+             *     exist, so the version cannot be changed; `TEST_NOT_PUBLISHED`; or
+             *     `ASSIGNMENT_MANAGED_BY_COURSE` — the course decides that field.
              */
             409: {
                 headers: {
@@ -22166,6 +25415,35 @@ export interface operations {
             503: components["responses"]["AiUnavailable"];
         };
     };
+    generateWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiWordsRequest"];
+            };
+        };
+        responses: {
+            /** @description At most `count` words, no word twice; fewer when the text has fewer or the provider's answer held some that could not be used. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiWordsResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            402: components["responses"]["AiCreditsExhausted"];
+            403: components["responses"]["AiNotAllowed"];
+            501: components["responses"]["AiOff"];
+            503: components["responses"]["AiUnavailable"];
+        };
+    };
     suggestAiScore: {
         parameters: {
             query?: never;
@@ -22572,6 +25850,9 @@ export interface operations {
              *     `MAINTENANCE_SCHEDULED` — a new attempt would run into a maintenance
              *     window. `details.startsAt` and `details.endsAt` name it. Resuming an
              *     attempt never answers this.
+             *
+             *     `LESSON_LOCKED` — the assignment is a course's test lesson and the
+             *     lesson is not open to the student yet. Resuming never answers this.
              */
             409: {
                 headers: {
@@ -22899,6 +26180,183 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+        };
+    };
+    getFlashcards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardsHome"];
+                };
+            };
+        };
+    };
+    getFlashcardSession: {
+        parameters: {
+            query?: {
+                /** @description This list alone. 404 unless a class of the student's has it. */
+                listId?: components["schemas"]["Uuid"];
+                /**
+                 * @description The list of a flashcards lesson that is open to the student. The daily
+                 *     number of new words does not hold there. Not together with `listId`.
+                 */
+                lessonId?: components["schemas"]["Uuid"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    reviewFlashcard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reviewId: components["schemas"]["Uuid"];
+                    wordId: components["schemas"]["Uuid"];
+                    grade: components["schemas"]["FlashcardGrade"];
+                    lessonId?: components["schemas"]["Uuid"];
+                };
+            };
+        };
+        responses: {
+            /** @description Graded, now or the first time this `reviewId` came. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardReviewed"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listStudentCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["StudentCourseCard"][];
+                    };
+                };
+            };
+        };
+    };
+    getStudentCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentCourse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["LessonLocked"];
+        };
+    };
+    completeLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done, now or before. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonCompleted"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["LessonLocked"];
         };
     };
     getMediaUrl: {
@@ -23413,7 +26871,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Saved. The five switches as stored. */
+            /** @description Saved. The switches as stored. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -23422,7 +26880,7 @@ export interface operations {
                     "application/json": components["schemas"]["NotificationPreferences"];
                 };
             };
-            /** @description `VALIDATION_FAILED`: an event is unknown, repeated or missing, or the body is not the five switches. */
+            /** @description `VALIDATION_FAILED`: an event is unknown, repeated or missing, or the body is not the whole set. */
             400: {
                 headers: {
                     [name: string]: unknown;

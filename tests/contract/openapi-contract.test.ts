@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import {
   collectRefs,
   isPublic,
@@ -9,6 +10,7 @@ import {
   resolveRef,
   type Json,
   type Operation,
+  valuelessKeys,
 } from "@tests/support/openapi";
 
 /**
@@ -387,22 +389,35 @@ describe("§11.1's upload limits agree within the contract", () => {
   const properties = asset["properties"] as Record<string, Record<string, Json>>;
   const limits = asset["x-media-limits"] as Record<string, number>;
 
-  it("MediaAsset's x-media-limits names the three limits", () => {
-    expect(Object.keys(limits).sort()).toEqual(["audioBytes", "durationMs", "imageBytes"]);
+  it("MediaAsset's x-media-limits names a size and a duration for each kind that has one", () => {
+    expect(Object.keys(limits).sort()).toEqual(["audioBytes", "durationMs", "imageBytes", "videoBytes", "videoDurationMs"]);
     for (const value of Object.values(limits)) expect(Number.isInteger(value)).toBe(true);
     expect(limits["imageBytes"]).toBeLessThanOrEqual(limits["audioBytes"] as number);
   });
 
-  it("x-media-limits.audioBytes matches MediaAsset.bytes.maximum", () => {
-    expect(properties["bytes"]?.["maximum"]).toBe(limits["audioBytes"]);
+  it("x-media-limits.videoBytes matches MediaAsset.bytes.maximum", () => {
+    expect(properties["bytes"]?.["maximum"]).toBe(limits["videoBytes"]);
   });
 
-  it("x-media-limits.durationMs matches MediaAsset.durationMs.maximum", () => {
-    expect(properties["durationMs"]?.["maximum"]).toBe(limits["durationMs"]);
+  it("x-media-limits.videoDurationMs matches MediaAsset.durationMs.maximum", () => {
+    expect(properties["durationMs"]?.["maximum"]).toBe(limits["videoDurationMs"]);
   });
 
-  it("the transport lets through the largest audio and its multipart framing", () => {
-    const upload = ops.find((o) => o.op["operationId"] === "uploadMedia");
-    expect(upload?.op["x-max-body-bytes"]).toBe((limits["audioBytes"] as number) + 128 * 1024);
+  // Cloudflare's plan refuses a request body over 100 MB before the API sees it.
+  it("the transport lets through the largest video and its multipart framing, under the edge's 100 MB", () => {
+    for (const id of ["uploadMedia", "replaceMedia"]) {
+      const cap = ops.find((o) => o.op["operationId"] === id)?.op["x-max-body-bytes"];
+      expect(cap).toBe((limits["videoBytes"] as number) + 128 * 1024);
+      expect(cap).toBeLessThan(100_000_000);
+    }
+  });
+});
+
+describe("descriptions in flow mappings", () => {
+  it("are quoted when they hold a comma, so none is cut", () => {
+    expect(valuelessKeys(parse("{ a: { description: As b, for this class. }, enum: [x, null] }"))).toEqual([
+      "$.a.for this class.",
+    ]);
+    expect(valuelessKeys(doc)).toEqual([]);
   });
 });
