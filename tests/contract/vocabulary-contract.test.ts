@@ -140,7 +140,7 @@ describe("the practice reminder", () => {
     const schemas = spec.components.schemas;
     expect(schemas.NotificationKind.enum).toContain("practice.reminder");
     expect(schemas.NotificationEvent.enum).toContain("practice.reminder");
-    expect(schemas.NotificationKind.description).toContain("| `practice.reminder` | a student | `count` |");
+    expect(schemas.NotificationKind.description).toContain("| `practice.reminder` | a student | `count`, and");
     const item = shape("Notification");
     const id = "019535d9-3df7-79fb-b466-fa907fa17f9e";
     const reminder = { id, kind: "practice.reminder", params: { count: 12 }, target: { route: "flashcards" }, createdAt: "2026-12-18T12:00:00Z", readAt: null };
