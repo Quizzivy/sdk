@@ -1828,6 +1828,9 @@ export interface paths {
          *     Each published test lesson becomes an assignment of the caller's for their
          *     classes that have the course. Audited as `course.class_added`, once for
          *     each class that got it.
+         *
+         *     The students of each class that got it find it in their bell
+         *     (`course.assigned`).
          */
         post: operations["addCourseClasses"];
         delete?: never;
@@ -2965,15 +2968,15 @@ export interface paths {
          *     call (§11.1).
          *
          *     The file part is streamed to disk and never held in memory.
-         *     Audio is mp3 or m4a, at most 50 MB and 5 minutes; an image is png,
+         *     Audio is mp3 or m4a, at most 95 MB and 45 minutes; an image is png,
          *     jpg or webp, at most 10 MB; a video is mp4, at most 95 MB and 30
          *     minutes (`MediaAsset`'s `x-media-limits`). An mp4 file is a video when
          *     it has a picture track, and audio when it has none. Validation order is
          *     the transport size → magic bytes → the size of the kind → duration, so
          *     an oversized upload is cut off before anything is parsed.
          *
-         *     An mp4 may take 15 minutes to arrive. One upload larger than audio may
-         *     be is taken at a time; another answers `429 UPLOAD_BUSY`.
+         *     Audio and mp4 may take 15 minutes to arrive. One upload over 50 MB is
+         *     taken at a time; another answers `429 UPLOAD_BUSY`.
          *
          *     **Never trusts the `Content-Type` header or the file extension**
          *     (§11.1): the type comes from sniffing, and the duration from probing
@@ -3179,7 +3182,13 @@ export interface paths {
         get: operations["getAssignment"];
         put?: never;
         post?: never;
-        /** @description Permanently deletes a draft or closed assignment with no attempts. Open or scheduled assignments and any historical attempts block deletion. */
+        /**
+         * @description Permanently deletes a draft or closed assignment with no attempts. Open or
+         *     scheduled assignments and any historical attempts block deletion.
+         *
+         *     The students of a published one that had opened are told
+         *     (`assignment.deleted`).
+         */
         delete: operations["deleteAssignment"];
         options?: never;
         head?: never;
@@ -3224,6 +3233,12 @@ export interface paths {
          *     version, the targets, the window, the mode, the duration, the attempts or
          *     the shuffling is refused with `ASSIGNMENT_MANAGED_BY_COURSE`. Sending the
          *     stored values passes, and every other field stays editable.
+         *
+         *     A change to the window of a published assignment tells its enabled
+         *     students who have not handed in (`assignment.rescheduled`), which is
+         *     `targetCount` less `submittedCount`: at once in the bell, and in one email
+         *     when ten minutes have passed since the first change, with the dates as
+         *     they then stand. `closeNow` and a change of anything else tell nobody.
          */
         patch: operations["updateAssignment"];
         trace?: never;
@@ -3377,6 +3392,9 @@ export interface paths {
          *     its start plus the student's time limit and the student's own close,
          *     when that is later than the deadline it has. An attempt whose deadline
          *     has already passed is over and is not revived.
+         *
+         *     The students who have not handed in are told
+         *     (`assignment.reopened`). The reason is for the audit log and is not sent.
          */
         post: operations["reopenAssignment"];
         delete?: never;
@@ -3651,6 +3669,9 @@ export interface paths {
          * @description May push the deadline past the assignment's `closesAt` — that is the
          *     point of an accommodation. Audited in the same statement as the update,
          *     via an `OLD`/`NEW` data-modifying CTE (§13.4).
+         *
+         *     The student is told how many minutes they were given
+         *     (`attempt.extended`), not the reason.
          */
         post: operations["extendAttempt"];
         delete?: never;
@@ -3674,6 +3695,9 @@ export interface paths {
          * @description **Voids** the existing attempt and permits a new one at `attemptNo + 1`.
          *     Nothing is deleted — §6.4's retention principle, and deleting would lose
          *     the record §13.4 exists to keep (O-08).
+         *
+         *     The student is told that they may take the test again (`attempt.reset`),
+         *     not the reason.
          */
         post: operations["resetAttempt"];
         delete?: never;
@@ -3693,7 +3717,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Marks an attempt void with a required reason. Nothing is deleted, and the audit row is written in the same statement (§13.4). */
+        /**
+         * @description Marks an attempt void with a required reason. Nothing is deleted, and the
+         *     audit row is written in the same statement (§13.4). The student is told
+         *     that the attempt no longer counts (`attempt.voided`), not the reason.
+         */
         post: operations["voidAttempt"];
         delete?: never;
         options?: never;
@@ -3775,6 +3803,11 @@ export interface paths {
          *     schema cannot express that rule, so the handler applies it and answers
          *     422 (see below). G-04's by-question grading writes through this
          *     operation too.
+         *
+         *     On a paper that is graded already, a new total tells the student the old
+         *     and the new mark (`result.changed`) while the review policy shows them the
+         *     score. Several saves within ten minutes make one notice, from the mark
+         *     before the first to the mark after the last.
          */
         post: operations["gradeAttempt"];
         delete?: never;
@@ -5481,6 +5514,8 @@ export interface paths {
          *     `userId` must be an active student the caller reaches. Anything else
          *     answers 404, whatever the reason, so the answer reveals nothing about
          *     accounts beyond the caller's reach.
+         *
+         *     The student finds it in their bell (`class.enrolled`).
          */
         post: operations["addClassMember"];
         delete?: never;
@@ -5510,6 +5545,8 @@ export interface paths {
          *     Idempotent for a user who is not a member: the class ends up in the
          *     requested state either way. A class that does not exist is still a 404,
          *     so a typo in the URL does not look like it worked.
+         *
+         *     A student who was a member finds it in their bell (`class.removed`).
          */
         delete: operations["removeClassMember"];
         options?: never;
@@ -5605,6 +5642,13 @@ export interface paths {
          *     as a missing one does. One audit row, `session.created`, whose entity
          *     is the one-off (`class_session`) or the series
          *     (`class_session_series`).
+         *
+         *     With `notify`, the class is told once the change has committed:
+         *     `session.changed` in the bell at once, and one email when ten minutes have
+         *     passed since the first change told, which says how things then stand. A
+         *     change sent without it corrects what a notice still waiting says and
+         *     sends nothing of its own. A failure to tell is logged and never fails the
+         *     request.
          */
         post: operations["createClassSession"];
         delete?: never;
@@ -5631,6 +5675,9 @@ export interface paths {
          *     weekly series is cancelled with `updateClassSession` instead, or the
          *     series is ended with `endSessionSeries`. One audit row,
          *     `session.deleted`, entity `class_session`.
+         *
+         *     `notify` tells the class that it is `cancelled`, as `createClassSession`
+         *     does.
          */
         delete: operations["deleteClassSession"];
         options?: never;
@@ -5645,6 +5692,8 @@ export interface paths {
          *
          *     One audit row: `session.cancelled` when the request cancels it, else
          *     `session.updated`, entity `class_session`.
+         *
+         *     `notify` tells the class, as `createClassSession` does.
          */
         patch: operations["updateClassSession"];
         trace?: never;
@@ -5715,6 +5764,9 @@ export interface paths {
          *     attendance included, and a new series carries the change from then
          *     on. One audit row, `session_series.updated`, entity
          *     `class_session_series`, naming both series and `droppedChanges`.
+         *
+         *     `notify` tells the class once, as `createClassSession` does, however many
+         *     weeks the change covers.
          */
         patch: operations["updateSessionSeries"];
         trace?: never;
@@ -5741,6 +5793,8 @@ export interface paths {
          *     removed when `lastDate` is before `startsOn`.
          *     One audit row, `session_series.ended`, entity `class_session_series`,
          *     whether the series ended or was removed.
+         *
+         *     `notify` tells the class once, as `createClassSession` does.
          */
         post: operations["endSessionSeries"];
         delete?: never;
@@ -7178,10 +7232,9 @@ export interface paths {
          */
         get: operations["getNotificationPreferences"];
         /**
-         * Replace the caller's notification switches
-         * @description Takes every switch at once, each event exactly once and in any
-         *     order, and stores them for the caller. A client that draws only some
-         *     of them sends the others back as it read them.
+         * Set the caller's notification switches
+         * @description Takes the switches to store, each event at most once and in any order.
+         *     One the request leaves out keeps its value. Answers every switch.
          */
         put: operations["updateNotificationPreferences"];
         post?: never;
@@ -9866,6 +9919,18 @@ export interface components {
             room?: string | null;
             repeatWeekly: boolean;
             endsOn?: components["schemas"]["LocalDate"];
+            /**
+             * @description A short note for the class, trimmed by the server. A one-off keeps it
+             *     as `ClassSession.note`; a weekly series keeps none, and the note goes
+             *     only with the notice `notify` sends.
+             */
+            note?: string;
+            /**
+             * @description Tell the class (`session.changed`): its students, and its teacher
+             *     when somebody else makes the change. Absent means false. Nobody is
+             *     told about a session that is over.
+             */
+            notify?: boolean;
         };
         /**
          * @description A change to one session. On an occurrence it is a change to that date
@@ -9884,10 +9949,16 @@ export interface components {
              *     series' room applies again.
              */
             room?: string | null;
-            /** @description As `ClassSession.note`; `null` removes it. */
+            /** @description As `ClassSession.note`; `null` removes it. The notice `notify` sends carries the note the session then has. */
             note?: string | null;
             /** @description true cancels the session, false restores it; either is idempotent. */
             cancelled?: boolean;
+            /**
+             * @description Tell the class (`session.changed`): its students, and its teacher
+             *     when somebody else makes the change. Absent means false. Nobody is
+             *     told about a session that is over.
+             */
+            notify?: boolean;
         };
         /**
          * @description A change to a weekly series from `fromDate` on, with at least one
@@ -9912,6 +9983,14 @@ export interface components {
             durationMinutes?: components["schemas"]["SessionMinutes"];
             /** @description Trimmed by the server; `null` meets in no room. */
             room?: string | null;
+            /** @description A short note that goes with the notice `notify` sends and is kept nowhere else. Trimmed by the server. */
+            note?: string;
+            /**
+             * @description Tell the class (`session.changed`): its students, and its teacher
+             *     when somebody else makes the change. Absent means false. Nobody is
+             *     told about a session that is over.
+             */
+            notify?: boolean;
         };
         SeriesEditResult: {
             /** @description The new series. Its `startsOn` is the date the change took effect from, tomorrow when today had attendance. */
@@ -9927,6 +10006,14 @@ export interface components {
              *     `VALIDATION_FAILED` naming `lastDate`.
              */
             lastDate: components["schemas"]["LocalDate"];
+            /** @description A short note that goes with the notice `notify` sends and is kept nowhere else. Trimmed by the server. */
+            note?: string;
+            /**
+             * @description Tell the class (`session.changed`): its students, and its teacher
+             *     when somebody else makes the change. Absent means false. Nobody is
+             *     told about a session that is over.
+             */
+            notify?: boolean;
         };
         /**
          * @description The caller's teaching between two dates: the sessions of the classes
@@ -12963,11 +13050,23 @@ export interface components {
          *     | `attempt.flagged` | a teacher | `studentName`, `title`, `focusLost` (under a `flexible` assignment, written again with the new count at most once per attempt every 15 minutes) |
          *     | `assignment.closing` | a teacher | `title`, `notSubmitted` |
          *     | `class.joined` | a teacher | `studentName`, `className` |
-         *     | `join_codes.rotated` | a teacher | `count`, `classNames` |
          *     | `assignment.opened` | a student | `title`, `closesAt` |
          *     | `assignment.due_soon` | a student | `title`, `closesAt` |
-         *     | `assignment.extended` | a student | `title`, `closesAt` |
+         *     | `assignment.extended` | a student | `title`, `closesAt`, `teacherName` |
+         *     | `assignment.rescheduled` | a student | `title`, `opensAt`, `closesAt`, `teacherName` |
+         *     | `assignment.reopened` | a student | `title`, `closesAt`, `teacherName` |
+         *     | `assignment.deleted` | a student | `title`, `teacherName` |
+         *     | `assignment.missed` | a student | `title`, `closesAt`, `teacherName` |
+         *     | `attempt.extended` | a student | `title`, `minutes`, `teacherName` |
+         *     | `attempt.reset` | a student | `title`, `teacherName` |
+         *     | `attempt.voided` | a student | `title`, `teacherName` |
          *     | `result.ready` | a student | `title` |
+         *     | `result.changed` | a student | `title`, `previousScore`, `score`, `maxScore`, `teacherName` |
+         *     | `course.assigned` | a student | `name`, `className`, `teacherName` |
+         *     | `class.enrolled` | a student | `className`, `teacherName` |
+         *     | `class.removed` | a student | `className`, `teacherName` |
+         *     | `session.changed` | a student | `className`, `teacherName`, `count`, `changes` |
+         *     | `session.changed_by_colleague` | a teacher | `className`, `teacherName`, `count`, `changes` |
          *     | `ai.allowance_warning` | a teacher | `used`, `allowance` |
          *     | `ai.credit_request` | a teacher | `teacherName`, `credits` |
          *     | `ai.credit_request.decided` | a teacher | `credits`, `decision` |
@@ -12978,7 +13077,7 @@ export interface components {
          *     | `message.received` | a teacher | `senderName`, `count`, `excerpt`, for a student's thread or a colleague's; never `className` |
          *     | `message.from_teacher` | a student | `senderName`, `count`, `excerpt`, and `className` for an announcement |
          *     | `summary.weekly` | a teacher | `count`, `toGrade`, `flagged`, `classNames` |
-         *     | `practice.reminder` | a student | `count` |
+         *     | `practice.reminder` | a student | `count`, and `unitCount` with `unitName` when units of the student's courses opened that day |
          *
          *     A message item is one per reader per thread: it is written again,
          *     unread, with the new `count` while the thread stays unread, and marked
@@ -12990,18 +13089,37 @@ export interface components {
          *     `practice.reminder` is written at most once on each of the student's own
          *     days, from 19:00 on, when they have flashcards due, have graded none that
          *     day, and a class of theirs has the reminder on for one of those lists
-         *     (`WordListClass.dailyReminder`).
+         *     (`WordListClass.dailyReminder`), or when a unit of a course given to a
+         *     class of theirs opened that day. `count` is 0 when only a unit opened.
+         *
+         *     `session.changed` is one item per class for every change its teacher
+         *     chose to tell within ten minutes of the first (`SessionChange`), and
+         *     `session.changed_by_colleague` the same item for the class's teacher when
+         *     somebody else made the change. A session changed twice in that time is
+         *     one entry, and one put back as it was is none: the item goes when no
+         *     entry is left. A change to a session that is over is never told.
+         *
+         *     `assignment.rescheduled`, `assignment.reopened` and `assignment.deleted`
+         *     go to the assignment's students who have not handed in, once it is
+         *     published: a move is told with the open and the close the student now
+         *     has, and a deletion only when the assignment had opened. The same item is
+         *     written again when the assignment moves again.
+         *
+         *     `assignment.missed` is written once, at 07:00 on the student's own
+         *     morning after their close, when they handed nothing in.
+         *
+         *     `result.changed` is written only while the review policy shows the
+         *     student the score, and is the only kind that carries one.
+         *
+         *     `class.enrolled` and `class.removed` are written when somebody other than
+         *     the student does it.
          *
          *     The three `ai.*` kinds are for the teacher's bell. `ai.credit_request`
          *     is written for every holder of `ai.credits.manage`, who reads it in the
          *     teacher workspace until the Admin console has a bell of its own.
-         *
-         *     `join_codes.rotated` was written by the one-time start-up rotation of
-         *     pre-v0.8.0 join codes, which v0.12.0 removed. Nothing writes it now;
-         *     the kind stays so that the notifications it wrote still read.
          * @enum {string}
          */
-        NotificationKind: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "class.joined" | "join_codes.rotated" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "result.ready" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly" | "practice.reminder";
+        NotificationKind: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "class.joined" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "assignment.rescheduled" | "assignment.reopened" | "assignment.deleted" | "assignment.missed" | "attempt.extended" | "attempt.reset" | "attempt.voided" | "result.ready" | "result.changed" | "course.assigned" | "class.enrolled" | "class.removed" | "session.changed" | "session.changed_by_colleague" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly" | "practice.reminder";
         /**
          * @description The console that reads a notification, and so which of the caller's
          *     notifications a bell counts, lists and clears. Which kinds each one
@@ -13016,44 +13134,95 @@ export interface components {
          */
         NotificationAudience: "teacher" | "student";
         /**
-         * @description One switch of the notification settings. `attempt.submitted`,
-         *     `attempt.flagged` and `assignment.closing` are the teacher's;
-         *     `assignment.due_soon`, `result.ready` and `practice.reminder` the
-         *     student's;
-         *     `message.received` both ("New message" for a teacher, covering a
-         *     student's and a colleague's messages, "Messages from teachers" for a
-         *     student). A switch governs the kind of the same name,
-         *     `assignment.due_soon` also governs `assignment.opened` and
-         *     `assignment.extended`, and `message.received` also governs
-         *     `message.from_teacher`. `summary.weekly` is the teacher's Monday
-         *     summary, by email and, when its in-app switch is on, in the bell.
-         *     `practice.reminder` has no email: its `email` is kept as any other
-         *     switch's is, and nothing is ever sent for it.
+         * @description One switch of the notification settings. It governs the kind of the same
+         *     name and the kinds beside it:
+         *
+         *     | Switch | For | Also governs |
+         *     |---|---|---|
+         *     | `attempt.submitted` | a teacher | |
+         *     | `attempt.flagged` | a teacher | |
+         *     | `assignment.closing` | a teacher | |
+         *     | `assignment.opened` | a student | `assignment.extended`, `assignment.rescheduled`, `assignment.reopened`, `assignment.deleted`, `attempt.extended`, `course.assigned` |
+         *     | `assignment.due_soon` | a student | `assignment.missed` |
+         *     | `result.ready` | a student | `result.changed` |
+         *     | `message.received` | both | `message.from_teacher` |
+         *     | `session.changed` | a student | |
+         *     | `content.shared` | a teacher | `content.transferred`, `test.published_by_collaborator`, `class.teacher_changed`, `session.changed_by_colleague` |
+         *     | `summary.weekly` | a teacher | |
+         *     | `practice.reminder` | a student | |
+         *
+         *     `message.received` is "New message" for a teacher, covering a student's
+         *     and a colleague's messages, and "Messages from teachers" for a student.
+         *     `content.shared` is the teacher's "Work with colleagues".
+         *     `summary.weekly` is the teacher's Monday summary, by email and, when its
+         *     in-app switch is on, in the bell. `practice.reminder` has no email, and
+         *     neither has `course.assigned`: the switch's `email` is kept as any
+         *     other's is, and nothing is ever sent for them.
          *
          *     Each switch covers both channels for a student (DG-82): a student's
-         *     `inApp` and `email` are always equal. A teacher's two columns are
-         *     separate, with the deck's defaults: in app on and email off for
-         *     `attempt.submitted` and `assignment.closing`, both on for
-         *     `attempt.flagged` and `message.received`, in app off and email on
-         *     for `summary.weekly`, and in app on and email off for
-         *     `practice.reminder`, which a teacher is not asked about. `class.joined`
-         *     `join_codes.rotated`, `class.teacher_changed`, `content.shared` and
-         *     `test.published_by_collaborator` have no switch: the sharer's "Send a
-         *     notification" decides the first, and the owner always hears of the
-         *     second.
+         *     `inApp` and `email` are always equal. `session.changed` is the
+         *     exception in what it stops: a class's session cancelled, moved or added
+         *     is always written in the student's bell, and the switch stops the email
+         *     alone.
+         *
+         *     A teacher's two columns are separate, with the deck's defaults: in app
+         *     on and email off for `attempt.submitted` and `assignment.closing`, both
+         *     on for `attempt.flagged`, `message.received` and `content.shared`, in app
+         *     off and email on for `summary.weekly`, in app on and email off for
+         *     `practice.reminder`, and both on for the student's others, which a teacher
+         *     is not asked about.
+         *
+         *     The kinds with no switch are `attempt.reset`, `attempt.voided`,
+         *     `class.joined`, `class.enrolled`, `class.removed` and the three `ai.*`.
          * @enum {string}
          */
-        NotificationEvent: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "assignment.due_soon" | "result.ready" | "message.received" | "summary.weekly" | "practice.reminder";
+        NotificationEvent: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "assignment.opened" | "assignment.due_soon" | "result.ready" | "message.received" | "session.changed" | "content.shared" | "summary.weekly" | "practice.reminder";
+        /**
+         * @description One change to a class's sessions, as `session.changed` tells it, with
+         *     the old and the new time. `changed` is one session or one date of a
+         *     weekly one; the `weekly_*` changes are the whole repeating session, told
+         *     once and never week by week.
+         */
+        SessionChange: {
+            /**
+             * @description `cancelled` is also a one-off session that was deleted, and
+             *     `weekly_ended` a repeating session that was stopped or removed.
+             * @enum {string}
+             */
+            change: "added" | "changed" | "cancelled" | "restored" | "weekly_added" | "weekly_changed" | "weekly_ended";
+            /**
+             * @description When the session meets as it now stands. For `weekly_added` and
+             *     `weekly_changed`, its first date under the change; for `weekly_ended`,
+             *     the first date that no longer meets.
+             */
+            startsAt: components["schemas"]["Timestamp"];
+            durationMinutes: components["schemas"]["SessionMinutes"];
+            room: components["schemas"]["SessionRoom"];
+            /**
+             * Format: date-time
+             * @description When it met before a `changed` or `weekly_changed`; `null` for every other change.
+             */
+            previousStartsAt: string | null;
+            /** @description The room before a `changed` or `weekly_changed`; `null` when there was none and for every other change. */
+            previousRoom: components["schemas"]["SessionRoom"];
+            /** @description What a `changed` or `weekly_changed` altered, `time` for a new date or start; empty for every other change. */
+            fields: ("time" | "length" | "room" | "note")[];
+            /** @description The last date a `weekly_ended` session meets, in its own zone; `null` when it never met, and for every other change. */
+            lastDate: components["schemas"]["LocalDate"] | null;
+            /** @description The teacher's short note with this change, as they wrote it; `null` for none. */
+            note: components["schemas"]["SessionNote"];
+        };
         /**
          * @description What the client builds a notification's sentence from. One closed set
          *     of fields for every kind; `NotificationKind` says which of them a kind
-         *     carries. Plain values only: never markup, never a score, a band or an
-         *     answer. A name is a copy taken when the notification was written.
+         *     carries. Plain values only: never markup, never an answer or a band, and
+         *     never a score but in `result.changed`. A name is a copy taken when the
+         *     notification was written.
          */
         NotificationParams: {
             /** @description The title of the test the assignment gives. */
             title?: string;
-            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), classes whose pre-v0.8.0 join code was replaced at start-up (`join_codes.rotated`, no longer written), or classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`), or flashcards due today (`practice.reminder`). */
+            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`), flashcards due today (`practice.reminder`), or the changes to a class's sessions, of which `changes` lists the first ten (`session.*`). */
             count?: number;
             /** @description Of the papers handed in, those with an answer waiting for a mark. */
             toGrade?: number;
@@ -13063,16 +13232,33 @@ export interface components {
             notSubmitted?: number;
             studentName?: string;
             className?: string;
-            /** @description At most five names. For `join_codes.rotated`, `count` holds how many classes there are; for `summary.weekly`, they are the classes the week's figures cover. */
+            /** @description The classes the week's figures cover (`summary.weekly`), at most five. */
             classNames?: string[];
+            /** @description When the assignment opens for the reader (`assignment.rescheduled`). */
+            opensAt?: components["schemas"]["Timestamp"];
+            /** @description When the assignment closes, or closed, for the reader. */
             closesAt?: components["schemas"]["Timestamp"];
+            /** @description The minutes given to one attempt (`attempt.extended`). */
+            minutes?: number;
+            /** @description The mark before the change (`result.changed`). */
+            previousScore?: components["schemas"]["Points"];
+            /** @description The mark now (`result.changed`). */
+            score?: components["schemas"]["Points"];
+            /** @description The most the paper can earn (`result.changed`). */
+            maxScore?: components["schemas"]["Points"];
+            /** @description What changed in the class's sessions, by when each one meets (`session.*`). */
+            changes?: components["schemas"]["SessionChange"][];
+            /** @description Course units that opened for the reader today (`practice.reminder`). */
+            unitCount?: number;
+            /** @description The first of those units' titles (`practice.reminder`). */
+            unitName?: string;
             /** @description AI credits the teacher has used this month. */
             used?: number;
             /** @description The teacher's AI allowance this month, in credits. */
             allowance?: number;
             /** @description AI credits a request asks for. */
             credits?: number;
-            /** @description The teacher who asked for credits (`ai.credit_request`), whose content was given to the reader (`content.transferred`), or who now teaches a class the reader taught (`class.teacher_changed`, on the previous teacher's item only: the new teacher's item has no `teacherName`). */
+            /** @description The teacher who asked for credits (`ai.credit_request`), whose content was given to the reader (`content.transferred`), or who now teaches a class the reader taught (`class.teacher_changed`, on the previous teacher's item only: the new teacher's item has no `teacherName`). On a student's items and `session.changed_by_colleague`, the staff member who made the change; on `assignment.missed`, whose assignment it is. */
             teacherName?: string;
             /**
              * @description How an Admin decided a request for credits.
@@ -13082,7 +13268,7 @@ export interface components {
             /** @description The teacher who shared (`content.shared`). */
             sharerName?: string;
             contentKind?: components["schemas"]["ShareKind"];
-            /** @description The shared test's title or set's name (`content.shared`). */
+            /** @description The shared test's title or set's name (`content.shared`), or the course's title (`course.assigned`). */
             name?: string;
             access?: components["schemas"]["ShareAccess"];
             /** @description The sharer's own words, as they wrote them (`content.shared`). */
@@ -13101,21 +13287,26 @@ export interface components {
         /**
          * @description Where a click on the notification goes: a page the client resolves from
          *     `route`, never a URL. `assignmentId` is present for `assignment` and
-         *     `studentAssignment`, `attemptId` for `attempt` and `result`, and
-         *     `testId` for `test`; any of them may accompany any other route.
+         *     `studentAssignment`, `attemptId` for `attempt` and `result`,
+         *     `testId` for `test`, `classId` for `class`, `courseId` for `course`, and
+         *     `date` for `calendar` and `studentWeek`; any of them may accompany any
+         *     other route.
          *     `messages` carries `studentId` for a direct thread or `colleagueId`
          *     for a colleague thread, never both.
          */
         NotificationTarget: {
             /**
-             * @description `assignment`, `attempt`, `grading`, `classes`, `sharedWithMe`,
-             *     `test`, `messages` and `dashboard` are pages of the teaching workspace;
-             *     `result`, `studentAssignment`, `studentMessages` and `flashcards` are
-             *     the student's result, the student's page of an assignment, the
-             *     student's Messages and the student's flashcards.
+             * @description `assignment`, `attempt`, `grading`, `class`, `classes`, `calendar`,
+             *     `sharedWithMe`, `test`, `messages`, `dashboard` and `aiUsage` (the
+             *     teacher's own AI use) are pages of the teaching workspace, and
+             *     `aiCredits` is the Admin's page of AI credits. `result`,
+             *     `studentAssignment`, `studentClasses`, `studentMessages`,
+             *     `studentWeek`, `course` and `flashcards` are the student's result,
+             *     page of an assignment, classes, Messages, week, course and
+             *     flashcards.
              * @enum {string}
              */
-            route: "assignment" | "attempt" | "grading" | "classes" | "result" | "studentAssignment" | "sharedWithMe" | "test" | "messages" | "studentMessages" | "dashboard" | "flashcards";
+            route: "assignment" | "attempt" | "grading" | "class" | "classes" | "calendar" | "result" | "studentAssignment" | "studentClasses" | "studentWeek" | "sharedWithMe" | "test" | "messages" | "studentMessages" | "dashboard" | "course" | "flashcards" | "aiUsage" | "aiCredits";
             assignmentId?: components["schemas"]["Uuid"];
             attemptId?: components["schemas"]["Uuid"];
             /** @description Present for `test`. */
@@ -13126,8 +13317,12 @@ export interface components {
             colleagueId?: components["schemas"]["Uuid"];
             /** @description `studentMessages`: the direct thread with this teacher. */
             teacherId?: components["schemas"]["Uuid"];
-            /** @description `studentMessages`: the channel of this class. */
+            /** @description `studentMessages`: the channel of this class. `class`: the class. */
             classId?: components["schemas"]["Uuid"];
+            /** @description Present for `course`. */
+            courseId?: components["schemas"]["Uuid"];
+            /** @description `calendar` and `studentWeek`: a day of the week to open, in the reader's zone. */
+            date?: components["schemas"]["LocalDate"];
         };
         Notification: {
             id: components["schemas"]["Uuid"];
@@ -13146,18 +13341,25 @@ export interface components {
         };
         NotificationPreference: {
             event: components["schemas"]["NotificationEvent"];
-            /** @description While false, no notification this switch governs is written for the caller. */
+            /** @description While false, no notification this switch governs is written for the caller, except `session.changed` for a student. */
             inApp: boolean;
             /**
              * @description While false, no email this switch governs is sent to the caller.
              *     A student's write stores it equal to `inApp`, whatever it says
              *     (DG-82). An email never carries a message's body, a join code, a
              *     password or a score the review policy does not yet show.
+             *
+             *     A student gets at most three of these emails on one of their own
+             *     days. The rest wait for one email the next morning that lists them,
+             *     except one that would come too late there: a session or a close
+             *     before that morning is sent at once.
              */
             email: boolean;
         };
         /** @description Every `NotificationEvent` once. The server answers them in the enum's order. */
         NotificationPreferences: components["schemas"]["NotificationPreference"][];
+        /** @description The switches to store, each `NotificationEvent` at most once. One left out keeps its value, so a page opened before a switch existed still saves. */
+        NotificationPreferencesUpdate: components["schemas"]["NotificationPreference"][];
         /** @description What the caller's shell shows before any page is open. */
         MySummary: {
             unreadNotifications: number;
@@ -20726,8 +20928,8 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TOO_LARGE` — audio over 50 MB, an image over 10 MB or a
-             *     video over 95 MB (§11.1). The message names the limit that was
+             * @description `MEDIA_TOO_LARGE` — audio or a video over 95 MB, or an image over
+             *     10 MB (§11.1). The message names the limit that was
              *     passed.
              */
             413: {
@@ -20740,7 +20942,7 @@ export interface operations {
             };
             /**
              * @description `MEDIA_TYPE_UNSUPPORTED` (none of the types above — §11.1 and
-             *     §17.3), `MEDIA_TOO_LONG` (audio over 5 minutes, or a video over
+             *     §17.3), `MEDIA_TOO_LONG` (audio over 45 minutes, or a video over
              *     30), or `MEDIA_UNREADABLE` (sniffed
              *     correctly but the duration could not be probed — rejected rather
              *     than stored with an unknown duration).
@@ -20754,7 +20956,7 @@ export interface operations {
                 };
             };
             /**
-             * @description `UPLOAD_BUSY` — the server is taking another large video. Nothing
+             * @description `UPLOAD_BUSY` — the server is taking another large file. Nothing
              *     was stored; the same upload may be sent again after `Retry-After`.
              */
             429: {
@@ -20808,8 +21010,8 @@ export interface operations {
                 };
             };
             /**
-             * @description `MEDIA_TOO_LARGE` — audio over 50 MB, an image over 10 MB or a
-             *     video over 95 MB (§11.1). The message names the limit that was
+             * @description `MEDIA_TOO_LARGE` — audio or a video over 95 MB, or an image over
+             *     10 MB (§11.1). The message names the limit that was
              *     passed.
              */
             413: {
@@ -20822,7 +21024,7 @@ export interface operations {
             };
             /**
              * @description `MEDIA_TYPE_UNSUPPORTED` (none of the types above — §11.1 and
-             *     §17.3), `MEDIA_TOO_LONG` (audio over 5 minutes, or a video over
+             *     §17.3), `MEDIA_TOO_LONG` (audio over 45 minutes, or a video over
              *     30), or `MEDIA_UNREADABLE` (sniffed
              *     correctly but the duration could not be probed — rejected rather
              *     than stored with an unknown duration). `MEDIA_KIND_MISMATCH` means
@@ -24757,7 +24959,10 @@ export interface operations {
     };
     deleteClassSession: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Tell the class. Absent means false. */
+                notify?: boolean;
+            };
             header?: never;
             path: {
                 sessionId: components["schemas"]["SessionId"];
@@ -26867,7 +27072,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NotificationPreferences"];
+                "application/json": components["schemas"]["NotificationPreferencesUpdate"];
             };
         };
         responses: {
@@ -26880,7 +27085,7 @@ export interface operations {
                     "application/json": components["schemas"]["NotificationPreferences"];
                 };
             };
-            /** @description `VALIDATION_FAILED`: an event is unknown, repeated or missing, or the body is not the whole set. */
+            /** @description `VALIDATION_FAILED`: an event is unknown or repeated, or the body holds none. */
             400: {
                 headers: {
                     [name: string]: unknown;
