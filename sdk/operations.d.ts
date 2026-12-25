@@ -173,6 +173,7 @@ export declare const OPERATIONS: {
   readonly "flagAttempt": { readonly method: "post"; readonly path: "/teacher/attempts/{id}/flag" };
   readonly "gradeAttempt": { readonly method: "post"; readonly path: "/teacher/attempts/{id}/grade" };
   readonly "finishGrading": { readonly method: "post"; readonly path: "/teacher/attempts/{id}/finish-grading" };
+  readonly "acceptLateAnswers": { readonly method: "post"; readonly path: "/teacher/attempts/{id}/accept-late-answers" };
   readonly "getDashboard": { readonly method: "get"; readonly path: "/teacher/dashboard" };
   readonly "getTeacherSummary": { readonly method: "get"; readonly path: "/teacher/summary" };
   readonly "listStudents": { readonly method: "get"; readonly path: "/teacher/students" };
@@ -279,6 +280,7 @@ export declare const OPERATIONS: {
   readonly "startOrResumeAttempt": { readonly method: "post"; readonly path: "/app/assignments/{id}/attempts" };
   readonly "getAttempt": { readonly method: "get"; readonly path: "/app/attempts/{id}" };
   readonly "saveAnswers": { readonly method: "patch"; readonly path: "/app/attempts/{id}/answers" };
+  readonly "sendLateAnswers": { readonly method: "post"; readonly path: "/app/attempts/{id}/late-answers" };
   readonly "flushEvents": { readonly method: "post"; readonly path: "/app/attempts/{id}/events" };
   readonly "recordAudioPlay": { readonly method: "post"; readonly path: "/app/attempts/{id}/audio-play" };
   readonly "recordGroupAudioPlay": { readonly method: "post"; readonly path: "/app/attempts/{id}/group-audio-play" };
