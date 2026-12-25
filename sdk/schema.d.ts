@@ -4762,15 +4762,14 @@ export interface paths {
          *     the storage meters.
          *
          *     Each section is `null` for a caller who lacks its key, never an error,
-         *     so a custom role sees only what it may: `people` and `dailyActive` need
-         *     `people.users.manage`, `classes` needs `scope.all`, `recentChanges`
-         *     `system.audit.read` and `storage` `system.settings.write`. An attention
-         *     row is held to the key of the page it leads to: `email_undelivered`,
-         *     `must_change_password` and `never_signed_in` need `people.users.manage`,
+         *     so a custom role sees only what it may: `people`, `dailyActive` and
+         *     `undelivered` need `people.users.manage`, `classes` needs `scope.all`,
+         *     `recentChanges` `system.audit.read` and `storage`
+         *     `system.settings.write`. An attention row is held to the key of the page
+         *     it leads to: `must_change_password`
+         *     and `never_signed_in` need `people.users.manage`,
          *     `disabled_teacher_classes` `scope.all`, `storage` `system.settings.write`
-         *     (which `email_undelivered` needs too before it counts an address that is
-         *     no account's, only a recipient of consultation requests) and
-         *     `ai_credit_requests` `ai.credits.manage`, which exists only while the
+         *     and `ai_credit_requests` `ai.credits.manage`, which exists only while the
          *     AI assistant is configured. A row whose count is zero is left out.
          *
          *     Days are the local dates of the centre's `APP_TIMEZONE`, the same days
@@ -10785,6 +10784,13 @@ export interface components {
             dailyActive: components["schemas"]["AdminDailyActive"] | null;
             /** @description What needs doing, most urgent first. Empty when nothing does. */
             attention: components["schemas"]["AdminAttention"][];
+            /**
+             * @description The addresses mail does not reach, one more thing that needs doing.
+             *     Needs `people.users.manage`; `null` when every address is reached.
+             *     Apart from `attention` because a page of 1.1 cannot draw a row of a
+             *     kind it does not know.
+             */
+            undelivered: components["schemas"]["AdminUndelivered"] | null;
             /** @description The five newest audit entries of any category, newest first. Needs `system.audit.read`. */
             recentChanges: components["schemas"]["AuditEntry"][] | null;
             /** @description Needs `system.settings.write`. */
@@ -10831,7 +10837,7 @@ export interface components {
             staff: number;
         };
         /** @enum {string} */
-        AdminAttentionKind: "must_change_password" | "never_signed_in" | "disabled_teacher_classes" | "storage" | "email_held" | "email_expired" | "email_undelivered" | "ai_credit_requests";
+        AdminAttentionKind: "must_change_password" | "never_signed_in" | "disabled_teacher_classes" | "storage" | "email_held" | "email_expired" | "ai_credit_requests";
         /**
          * @description One thing that needs doing. `count` is at least 1: a row with nothing
          *     to do is not sent.
@@ -10848,13 +10854,8 @@ export interface components {
              *     limit or more, as `detail` quotes them (rounded half up).
              *     `email_held`: messages an email cap holds until a cap allows them.
              *     `email_expired`: this local month's messages a cap held until their
-             *     link expired, never sent. `email_undelivered`: the addresses whose
-             *     newest message of the last seven days did not reach them: sending it
-             *     failed for good, it bounced, or it was not sent because an earlier
-             *     one had bounced or was marked as spam. An address leaves the count when a later message reaches
-             *     it, and when its account is disabled or has another address by now.
-             *     `ai_credit_requests`: the teachers waiting for more credits this
-             *     month.
+             *     link expired, never sent. `ai_credit_requests`: the
+             *     teachers waiting for more credits this month.
              */
             count: number;
             /** @description What the row's line quotes. `null` for `must_change_password` and `email_expired`. */
@@ -10868,10 +10869,7 @@ export interface components {
          *     `storagePercent`, `mediaPercent`, `importsPercent` and
          *     `databasePercent`, each present only for a reading at or over
          *     `warnAtPercent` of its limit. `email_held`: `heldUntil`, when the first held
-         *     message may go. `email_undelivered`: `emailAddress` and `emailKind` of
-         *     the newest such message, and `userId`, the account whose address it is,
-         *     absent when it is only a recipient of consultation requests.
-         *     `ai_credit_requests`: `teacherName`,
+         *     message may go. `ai_credit_requests`: `teacherName`,
          *     `used` and `allowance` of the request waiting longest.
          */
         AdminAttentionDetail: {
@@ -10887,12 +10885,28 @@ export interface components {
             databasePercent?: number;
             /** Format: date-time */
             heldUntil?: string;
-            /** Format: uuid */
-            userId?: string;
-            emailAddress?: string;
-            emailKind?: components["schemas"]["AdminEmailKind"];
             used?: number;
             allowance?: number;
+        };
+        /**
+         * @description The addresses whose newest message of the last seven days did not reach
+         *     them: sending it failed for good, it bounced, or it was not sent because
+         *     an earlier one had bounced or was marked as spam. An address leaves the
+         *     count when a later message reaches it, and when its account is disabled
+         *     or has another address by now. An address that is no account's, only a
+         *     recipient of consultation requests, is counted for a caller who also
+         *     holds `system.settings.write`.
+         */
+        AdminUndelivered: {
+            count: number;
+            /** @description The address of the newest such message. */
+            emailAddress: string;
+            emailKind: components["schemas"]["AdminEmailKind"];
+            /**
+             * Format: uuid
+             * @description The account whose address it is. Absent for an address that is only a recipient of consultation requests.
+             */
+            userId?: string;
         };
         /**
          * @description What an email was for, as the Admin console names it. `invite`: the
