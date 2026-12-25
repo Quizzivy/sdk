@@ -3839,6 +3839,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher/attempts/{id}/accept-late-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let answers that arrived after the deadline count
+         * @description The named late answers take the place of the answers that count and are
+         *     marked as they would have been at hand-in: a machine marks what it can,
+         *     and a `short_answer` or `essay` waits for a mark. The answer each one
+         *     replaces is kept as `LateAnswer.replaced`; a mark, band or comment a
+         *     teacher gave to it goes, since it was given to other words. The other
+         *     answers keep theirs.
+         *
+         *     The body names the questions the teacher has seen, so an answer that
+         *     arrives meanwhile is never accepted unread. One already accepted is
+         *     left as it is.
+         *
+         *     A paper that was graded and now holds an answer waiting for a mark is
+         *     no longer graded: it goes back to be marked and finished again. When it
+         *     stays graded and its mark changes, the student is told the old and the
+         *     new mark (`result.changed`), as by `gradeAttempt`. Audited in the same
+         *     transaction as `attempt.late_answers_accepted`, with the questions and
+         *     the score before and after, never an answer (§13.4).
+         */
+        post: operations["acceptLateAnswers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teacher/dashboard": {
         parameters: {
             query?: never;
@@ -6545,6 +6583,43 @@ export interface paths {
          *     than a failure (D-01).
          */
         patch: operations["saveAnswers"];
+        trace?: never;
+    };
+    "/app/attempts/{id}/late-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand over answers that could not be sent before the time ran out
+         * @description For the answers a tab still holds after `saveAnswers` answered
+         *     `DEADLINE_PASSED` or `ATTEMPT_CLOSED`: typed while the connection was
+         *     gone, and never saved. They are kept **apart from the answers that
+         *     count** and change no mark. The teacher sees them on the paper and may
+         *     accept them (`acceptLateAnswers`); the student reads them on the result
+         *     (`ResultQuestion.lateAnswer`).
+         *
+         *     Taken only once the paper's time ran out and nobody handed the paper in
+         *     before that, and only from the attempt's current session. An attempt
+         *     still in progress past its deadline is closed first.
+         *
+         *     The first answer to a question that arrives stands: sending it again,
+         *     or another one, changes nothing, so a lost response may be retried. An
+         *     answer equal to the one that counts is not kept, nor is one the device
+         *     itself says was typed after the deadline, one that says nothing to a
+         *     question left blank, or one that is not on the paper.
+         */
+        post: operations["sendLateAnswers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/app/attempts/{id}/events": {
@@ -11165,6 +11240,7 @@ export interface components {
              *     content is sent. Scores and the grader's comment are unchanged.
              */
             answerRemoved?: boolean;
+            lateAnswer?: components["schemas"]["ResultLateAnswer"];
             /**
              * @description Present only when `review.showScore`. `null` while awaiting manual
              *     grading, and `null` for an answer removed under the retention policy
@@ -12085,6 +12161,77 @@ export interface components {
             pairs: {
                 [key: string]: components["schemas"]["Uuid"];
             };
+        };
+        LateAnswerInput: {
+            answer: components["schemas"]["Answer"];
+            /**
+             * @description When the student last changed the answer, by the device's clock
+             *     corrected with the last `serverTime` the tab read. The server cannot
+             *     check it: it is stored and shown as the device's word.
+             */
+            typedAt?: components["schemas"]["Timestamp"];
+        };
+        /**
+         * @description An answer that arrived after the paper's time ran out, as the teacher
+         *     reads it. `receivedAt`, `lastHeardAt` and `keyReleased` are the
+         *     server's own; `typedAt` is what the student's device says, and nothing
+         *     checked it.
+         */
+        LateAnswer: {
+            /** @description `null` once removed under the retention policy. */
+            answer: components["schemas"]["Answer"] | null;
+            /** @description Present and true when the answer was removed under the retention policy; it can no longer be accepted. */
+            answerRemoved?: boolean;
+            /**
+             * Format: date-time
+             * @description When the device says the answer was last changed, before the
+             *     deadline. `null` when it said nothing, or named a moment before the
+             *     attempt began.
+             */
+            typedAt: string | null;
+            /** @description When the answer reached the server, after the deadline. */
+            receivedAt: components["schemas"]["Timestamp"];
+            /**
+             * @description The last time before the deadline that the server heard from the
+             *     open paper: a save, a report of time on the paper or an integrity
+             *     event, or its start when there was none. A device that was offline
+             *     leaves a gap from here to the deadline.
+             */
+            lastHeardAt: components["schemas"]["Timestamp"];
+            /**
+             * @description Whether the student could already read this paper's correct answers
+             *     when the answer arrived: the attempt had been closed before, and the
+             *     review policy showed them. Whether they did read them is not known.
+             */
+            keyReleased: boolean;
+            /**
+             * Format: date-time
+             * @description When a teacher let the answer count; `null` while it does not.
+             */
+            acceptedAt: string | null;
+            /** @description The name of who accepted it. Absent until then, and once that account was anonymised. */
+            acceptedBy?: string;
+            /**
+             * @description The answer that counted before this one was accepted. Absent until
+             *     then, when the question had been left blank, and once removed under
+             *     the retention policy.
+             */
+            replaced?: components["schemas"]["Answer"];
+        };
+        /**
+         * @description The student's own answer to this question that arrived after the time
+         *     ran out. Present whatever the review policy says, until the attempt has
+         *     none: it is what the student wrote, and says nothing of the key. While
+         *     `accepted` is false it does not count and `answer` is still the one that
+         *     does; once a teacher accepts it, `answer` is this one.
+         */
+        ResultLateAnswer: {
+            /** @description `null` once removed under the retention policy. */
+            answer: components["schemas"]["Answer"] | null;
+            /** @description Present and true when the answer was removed under the retention policy. */
+            answerRemoved?: boolean;
+            receivedAt: components["schemas"]["Timestamp"];
+            accepted: boolean;
         };
         AttemptScore: {
             earned: components["schemas"]["Points"];
@@ -13048,6 +13195,7 @@ export interface components {
          *     |---|---|---|
          *     | `attempt.submitted` | a teacher | `title`, `count`, `toGrade` |
          *     | `attempt.flagged` | a teacher | `studentName`, `title`, `focusLost` (under a `flexible` assignment, written again with the new count at most once per attempt every 15 minutes) |
+         *     | `attempt.late_answers` | a teacher | `studentName`, `title`, `count` |
          *     | `assignment.closing` | a teacher | `title`, `notSubmitted` |
          *     | `class.joined` | a teacher | `studentName`, `className` |
          *     | `assignment.opened` | a student | `title`, `closesAt` |
@@ -13105,6 +13253,10 @@ export interface components {
          *     has, and a deletion only when the assignment had opened. The same item is
          *     written again when the assignment moves again.
          *
+         *     `attempt.late_answers` is one item per attempt: answers arrived after
+         *     the paper's time ran out and do not count (`sendLateAnswers`). `count` is
+         *     how many; it is written again, unread, when more of them arrive.
+         *
          *     `assignment.missed` is written once, at 07:00 on the student's own
          *     morning after their close, when they handed nothing in.
          *
@@ -13119,7 +13271,7 @@ export interface components {
          *     teacher workspace until the Admin console has a bell of its own.
          * @enum {string}
          */
-        NotificationKind: "attempt.submitted" | "attempt.flagged" | "assignment.closing" | "class.joined" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "assignment.rescheduled" | "assignment.reopened" | "assignment.deleted" | "assignment.missed" | "attempt.extended" | "attempt.reset" | "attempt.voided" | "result.ready" | "result.changed" | "course.assigned" | "class.enrolled" | "class.removed" | "session.changed" | "session.changed_by_colleague" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly" | "practice.reminder";
+        NotificationKind: "attempt.submitted" | "attempt.flagged" | "attempt.late_answers" | "assignment.closing" | "class.joined" | "assignment.opened" | "assignment.due_soon" | "assignment.extended" | "assignment.rescheduled" | "assignment.reopened" | "assignment.deleted" | "assignment.missed" | "attempt.extended" | "attempt.reset" | "attempt.voided" | "result.ready" | "result.changed" | "course.assigned" | "class.enrolled" | "class.removed" | "session.changed" | "session.changed_by_colleague" | "ai.allowance_warning" | "ai.credit_request" | "ai.credit_request.decided" | "content.transferred" | "class.teacher_changed" | "content.shared" | "test.published_by_collaborator" | "message.received" | "message.from_teacher" | "summary.weekly" | "practice.reminder";
         /**
          * @description The console that reads a notification, and so which of the caller's
          *     notifications a bell counts, lists and clears. Which kinds each one
@@ -13139,7 +13291,7 @@ export interface components {
          *
          *     | Switch | For | Also governs |
          *     |---|---|---|
-         *     | `attempt.submitted` | a teacher | |
+         *     | `attempt.submitted` | a teacher | `attempt.late_answers` |
          *     | `attempt.flagged` | a teacher | |
          *     | `assignment.closing` | a teacher | |
          *     | `assignment.opened` | a student | `assignment.extended`, `assignment.rescheduled`, `assignment.reopened`, `assignment.deleted`, `attempt.extended`, `course.assigned` |
@@ -13222,7 +13374,7 @@ export interface components {
         NotificationParams: {
             /** @description The title of the test the assignment gives. */
             title?: string;
-            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`), flashcards due today (`practice.reminder`), or the changes to a class's sessions, of which `changes` lists the first ten (`session.*`). */
+            /** @description Papers handed in (`attempt.submitted`, and last week's on the teacher's classes for `summary.weekly`), answers that arrived after the time ran out (`attempt.late_answers`), classes, tests, questions, question groups, media and assignments given to the reader (`content.transferred`), flashcards due today (`practice.reminder`), or the changes to a class's sessions, of which `changes` lists the first ten (`session.*`). */
             count?: number;
             /** @description Of the papers handed in, those with an answer waiting for a mark. */
             toGrade?: number;
@@ -21741,6 +21893,14 @@ export interface operations {
                                 graderComment?: string | null;
                             };
                         };
+                        /**
+                         * @description The answers that arrived after the paper's time ran out,
+                         *     keyed by question id; absent when there is none. None is
+                         *     in `answers` or in the score until the teacher accepts it.
+                         */
+                        lateAnswers?: {
+                            [key: string]: components["schemas"]["LateAnswer"];
+                        };
                         /** @description Shown as used-vs-allowed, including over-limit. Reported, not enforced (§11.4). */
                         audioPlays: {
                             [key: string]: number;
@@ -22072,6 +22232,61 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             /** @description `GRADING_INCOMPLETE` — a `short_answer` or `essay` is still ungraded; `ATTEMPT_IN_PROGRESS` / `ATTEMPT_VOIDED` as for grade. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    acceptLateAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    questionIds: components["schemas"]["Uuid"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted; the paper's score as it now stands. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptScore"];
+                };
+            };
+            /**
+             * @description `VALIDATION_FAILED`, with `details` keyed by the question's id: a
+             *     question of the body has no late answer on this attempt. Nothing was
+             *     accepted.
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /**
+             * @description `ATTEMPT_VOIDED` — the attempt no longer counts. `ANSWER_REMOVED` —
+             *     a named answer was removed under the retention policy;
+             *     `details.questionIds` lists them and nothing was accepted.
+             */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -26149,6 +26364,71 @@ export interface operations {
              *     with a plain explanation rather than throwing.
              *     `DEADLINE_PASSED` — the client should submit.
              *     `ATTEMPT_CLOSED` — already submitted or voided.
+             *     After either of the last two the client hands the answers it still
+             *     holds to `sendLateAnswers`, so that they are not lost.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            503: components["responses"]["Maintenance"];
+        };
+    };
+    sendLateAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["IdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    sessionId: components["schemas"]["Uuid"];
+                    /** @description Keyed by the version question's id. */
+                    answers: {
+                        [key: string]: components["schemas"]["LateAnswerInput"];
+                    };
+                };
+            };
+        };
+        responses: {
+            /**
+             * @description Taken. `late` names the questions of this request whose late answer
+             *     is kept and does not count, those kept by an earlier request
+             *     included. A question of the request that is not in it lost nothing:
+             *     its answer already counts, was accepted since, or was not kept for
+             *     one of the reasons above.
+             */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        receivedAt: components["schemas"]["Timestamp"];
+                        late: components["schemas"]["Uuid"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            /**
+             * @description Nothing was kept.
+             *     `DEADLINE_NOT_REACHED` — the time was extended meanwhile and the
+             *     paper is open: the client saves the answers with `saveAnswers`.
+             *     `details.deadlineAt` is the deadline as it stands.
+             *     `ATTEMPT_CLOSED` — the paper was handed in before its deadline.
+             *     `SESSION_SUPERSEDED` — the student went on with the paper in another
+             *     tab or device, whose answers are the newer ones.
+             *     `ATTEMPT_VOIDED` — the attempt no longer counts.
+             *     After any of the last three the client forgets the answers.
              */
             409: {
                 headers: {
