@@ -4762,10 +4762,11 @@ export interface paths {
          *     the storage meters.
          *
          *     Each section is `null` for a caller who lacks its key, never an error,
-         *     so a custom role sees only what it may: `people` and `dailyActive` need
-         *     `people.users.manage`, `classes` needs `scope.all`, `recentChanges`
-         *     `system.audit.read` and `storage` `system.settings.write`. An attention
-         *     row is held to the key of the page it leads to: `must_change_password`
+         *     so a custom role sees only what it may: `people`, `dailyActive` and
+         *     `undelivered` need `people.users.manage`, `classes` needs `scope.all`,
+         *     `recentChanges` `system.audit.read` and `storage`
+         *     `system.settings.write`. An attention row is held to the key of the page
+         *     it leads to: `must_change_password`
          *     and `never_signed_in` need `people.users.manage`,
          *     `disabled_teacher_classes` `scope.all`, `storage` `system.settings.write`
          *     and `ai_credit_requests` `ai.credits.manage`, which exists only while the
@@ -10783,6 +10784,13 @@ export interface components {
             dailyActive: components["schemas"]["AdminDailyActive"] | null;
             /** @description What needs doing, most urgent first. Empty when nothing does. */
             attention: components["schemas"]["AdminAttention"][];
+            /**
+             * @description The addresses mail does not reach, one more thing that needs doing.
+             *     Needs `people.users.manage`; `null` when every address is reached.
+             *     Apart from `attention` because a page of 1.1 cannot draw a row of a
+             *     kind it does not know.
+             */
+            undelivered: components["schemas"]["AdminUndelivered"] | null;
             /** @description The five newest audit entries of any category, newest first. Needs `system.audit.read`. */
             recentChanges: components["schemas"]["AuditEntry"][] | null;
             /** @description Needs `system.settings.write`. */
@@ -10880,6 +10888,35 @@ export interface components {
             used?: number;
             allowance?: number;
         };
+        /**
+         * @description The addresses whose newest message of the last seven days did not reach
+         *     them: sending it failed for good, it bounced, or it was not sent because
+         *     an earlier one had bounced or was marked as spam. An address leaves the
+         *     count when a later message reaches it, and when its account is disabled
+         *     or has another address by now. An address that is no account's, only a
+         *     recipient of consultation requests, is counted for a caller who also
+         *     holds `system.settings.write`.
+         */
+        AdminUndelivered: {
+            count: number;
+            /** @description The address of the newest such message. */
+            emailAddress: string;
+            emailKind: components["schemas"]["AdminEmailKind"];
+            /**
+             * Format: uuid
+             * @description The account whose address it is. Absent for an address that is only a recipient of consultation requests.
+             */
+            userId?: string;
+        };
+        /**
+         * @description What an email was for, as the Admin console names it. `invite`: the
+         *     invitation to set a password or sign in. `password_reset`: the link to
+         *     set a new one. `data_export`: an export is ready. `lead`: someone asked
+         *     for a consultation. `notification`: any other, the emails people turn on
+         *     and off in their settings among them.
+         * @enum {string}
+         */
+        AdminEmailKind: "invite" | "password_reset" | "data_export" | "lead" | "notification";
         AdminSummary: {
             /** @description Enabled accounts on a temporary password; `null` without `people.users.manage`. */
             mustChangePassword: number | null;
