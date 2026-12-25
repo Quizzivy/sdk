@@ -4768,7 +4768,9 @@ export interface paths {
          *     row is held to the key of the page it leads to: `email_undelivered`,
          *     `must_change_password` and `never_signed_in` need `people.users.manage`,
          *     `disabled_teacher_classes` `scope.all`, `storage` `system.settings.write`
-         *     and `ai_credit_requests` `ai.credits.manage`, which exists only while the
+         *     (which `email_undelivered` needs too before it counts an address that is
+         *     no account's, only a recipient of consultation requests) and
+         *     `ai_credit_requests` `ai.credits.manage`, which exists only while the
          *     AI assistant is configured. A row whose count is zero is left out.
          *
          *     Days are the local dates of the centre's `APP_TIMEZONE`, the same days
@@ -10867,7 +10869,9 @@ export interface components {
          *     `databasePercent`, each present only for a reading at or over
          *     `warnAtPercent` of its limit. `email_held`: `heldUntil`, when the first held
          *     message may go. `email_undelivered`: `emailAddress` and `emailKind` of
-         *     the newest such message. `ai_credit_requests`: `teacherName`,
+         *     the newest such message, and `userId`, the account whose address it is,
+         *     absent when it is only a recipient of consultation requests.
+         *     `ai_credit_requests`: `teacherName`,
          *     `used` and `allowance` of the request waiting longest.
          */
         AdminAttentionDetail: {
@@ -10883,6 +10887,8 @@ export interface components {
             databasePercent?: number;
             /** Format: date-time */
             heldUntil?: string;
+            /** Format: uuid */
+            userId?: string;
             emailAddress?: string;
             emailKind?: components["schemas"]["AdminEmailKind"];
             used?: number;
