@@ -3864,9 +3864,10 @@ export interface paths {
          *     left as it is.
          *
          *     A paper that was graded and now holds an answer waiting for a mark is
-         *     no longer graded: it goes back to be marked and finished again. When it
-         *     stays graded and its mark changes, the student is told the old and the
-         *     new mark (`result.changed`), as by `gradeAttempt`. Audited in the same
+         *     no longer graded: it goes back to be marked and finished again. When no
+         *     answer waits for a mark, before or after, and the mark changes, the
+         *     student is told the old and the new one (`result.changed`), as by
+         *     `gradeAttempt`, whether or not the paper was graded. Audited in the same
          *     transaction as `attempt.late_answers_accepted`, with the questions and
          *     the score before and after, never an answer (§13.4).
          */
@@ -5080,8 +5081,8 @@ export interface paths {
          *     `direct` or `colleague`, its class or its two participants, message
          *     count and first and last message times, never a message's text, a
          *     file's name or an attachment), with
-         *     `answers.csv` when `includeAnswers` is true, and a `README.txt` in
-         *     Vietnamese and English that describes each file. Every CSV is UTF-8
+         *     `late_answers.csv` and `answers.csv` when `includeAnswers` is true, and
+         *     a `README.txt` in Vietnamese and English that describes each file. Every CSV is UTF-8
          *     with a byte-order mark and CRLF line ends, and a cell that a
          *     spreadsheet would run as a formula is written with a leading `'`.
          *
@@ -6611,9 +6612,9 @@ export interface paths {
          *
          *     The first answer to a question that arrives stands: sending it again,
          *     or another one, changes nothing, so a lost response may be retried. An
-         *     answer equal to the one that counts is not kept, nor is one the device
-         *     itself says was typed after the deadline, one that says nothing to a
-         *     question left blank, or one that is not on the paper.
+         *     answer equal to the one that counts is not kept, nor is one that says
+         *     nothing, one the device itself says was typed after the deadline, or one
+         *     that is not on the paper.
          */
         post: operations["sendLateAnswers"];
         delete?: never;
@@ -8157,7 +8158,7 @@ export interface components {
             expiresAt: components["schemas"]["Timestamp"];
         };
         DataExportRequest: {
-            /** @description Whether the ZIP also holds `answers.csv`, every answer of every attempt. */
+            /** @description Whether the ZIP also holds `answers.csv`, every answer of every attempt, and `late_answers.csv`, the ones that arrived after the time ran out. */
             includeAnswers: boolean;
         };
         /**
@@ -12200,8 +12201,9 @@ export interface components {
             lastHeardAt: components["schemas"]["Timestamp"];
             /**
              * @description Whether the student could already read this paper's correct answers
-             *     when the answer arrived: the attempt had been closed before, and the
-             *     review policy showed them. Whether they did read them is not known.
+             *     or explanations when the answer arrived: the attempt had been closed
+             *     before, and the review policy showed them. Whether they did read
+             *     them is not known.
              */
             keyReleased: boolean;
             /**
@@ -13254,8 +13256,9 @@ export interface components {
          *     written again when the assignment moves again.
          *
          *     `attempt.late_answers` is one item per attempt: answers arrived after
-         *     the paper's time ran out and do not count (`sendLateAnswers`). `count` is
-         *     how many; it is written again, unread, when more of them arrive.
+         *     the paper's time ran out and do not count (`sendLateAnswers`). It is
+         *     written again, unread, when more of them arrive, and `count` is how many
+         *     came since its reader last read it.
          *
          *     `assignment.missed` is written once, at 07:00 on the student's own
          *     morning after their close, when they handed nothing in.
@@ -13308,8 +13311,8 @@ export interface components {
          *     `content.shared` is the teacher's "Work with colleagues".
          *     `summary.weekly` is the teacher's Monday summary, by email and, when its
          *     in-app switch is on, in the bell. `practice.reminder` has no email, and
-         *     neither has `course.assigned`: the switch's `email` is kept as any
-         *     other's is, and nothing is ever sent for them.
+         *     neither has `course.assigned` or `attempt.late_answers`: the switch's
+         *     `email` is kept as any other's is, and nothing is ever sent for them.
          *
          *     Each switch covers both channels for a student (DG-82): a student's
          *     `inApp` and `email` are always equal. `session.changed` is the
