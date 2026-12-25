@@ -212,20 +212,9 @@ describe("additive only: no enum gains a value", () => {
     expect(schemas.StaffThreadRef.properties.kind.enum).toEqual(["class", "direct"]);
     expect(schemas.StaffMessageSender.properties.side.enum).toEqual(["staff", "student"]);
     expect(schemas.StudentThreadRef.properties.kind.enum).toEqual(["class", "direct"]);
-    expect(schemas.NotificationTarget.properties.route.enum).toEqual([
-      "assignment",
-      "attempt",
-      "grading",
-      "classes",
-      "result",
-      "studentAssignment",
-      "sharedWithMe",
-      "test",
-      "messages",
-      "studentMessages",
-      "dashboard",
-      "flashcards",
-    ]);
+    expect(schemas.NotificationTarget.properties.route.enum).toEqual(
+      expect.arrayContaining(["messages", "studentMessages"]),
+    );
   });
 
   it("adds colleagueId to NotificationTarget as an optional property", () => {

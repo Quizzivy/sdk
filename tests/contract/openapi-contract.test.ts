@@ -399,8 +399,9 @@ describe("§11.1's upload limits agree within the contract", () => {
     expect(properties["bytes"]?.["maximum"]).toBe(limits["videoBytes"]);
   });
 
-  it("x-media-limits.videoDurationMs matches MediaAsset.durationMs.maximum", () => {
-    expect(properties["durationMs"]?.["maximum"]).toBe(limits["videoDurationMs"]);
+  it("the longer of the two durations matches MediaAsset.durationMs.maximum", () => {
+    const longest = Math.max(limits["durationMs"] as number, limits["videoDurationMs"] as number);
+    expect(properties["durationMs"]?.["maximum"]).toBe(longest);
   });
 
   // Cloudflare's plan refuses a request body over 100 MB before the API sees it.
