@@ -6610,11 +6610,11 @@ export interface paths {
          *     before that, and only from the attempt's current session. An attempt
          *     still in progress past its deadline is closed first.
          *
-         *     The first answer to a question that arrives stands: sending it again,
-         *     or another one, changes nothing, so a lost response may be retried. An
-         *     answer equal to the one that counts is not kept, nor is one that says
-         *     nothing, one the device itself says was typed after the deadline, or one
-         *     that is not on the paper.
+         *     The first late answer to a question that arrives stands: sending it
+         *     again, or another one, changes nothing, so a lost response may be
+         *     retried. An answer equal to the one that counts is not kept, nor is one
+         *     that says nothing, one the device itself says was typed after the
+         *     deadline, or one that does not fit the paper.
          */
         post: operations["sendLateAnswers"];
         delete?: never;
@@ -12174,7 +12174,7 @@ export interface components {
         };
         /**
          * @description An answer that arrived after the paper's time ran out, as the teacher
-         *     reads it. `receivedAt`, `lastHeardAt` and `keyReleased` are the
+         *     reads it. `receivedAt`, `lastHeardAt` and `resultReleased` are the
          *     server's own; `typedAt` is what the student's device says, and nothing
          *     checked it.
          */
@@ -12193,19 +12193,21 @@ export interface components {
             /** @description When the answer reached the server, after the deadline. */
             receivedAt: components["schemas"]["Timestamp"];
             /**
-             * @description The last time before the deadline that the server heard from the
-             *     open paper: a save, a report of time on the paper or an integrity
-             *     event, or its start when there was none. A device that was offline
-             *     leaves a gap from here to the deadline.
+             * @description The last sign of the paper before its deadline that the server
+             *     still holds: when an answer that counts was last saved, time on the
+             *     paper reported or an integrity event received, or the start when
+             *     there was none. A device that was offline leaves a gap from here to
+             *     the deadline.
              */
             lastHeardAt: components["schemas"]["Timestamp"];
             /**
-             * @description Whether the student could already read this paper's correct answers
-             *     or explanations when the answer arrived: the attempt had been closed
-             *     before, and the review policy showed them. Whether they did read
-             *     them is not known.
+             * @description Whether the student could already read something of this paper's
+             *     result when the answer arrived: the attempt had been closed before,
+             *     and the review policy showed the score of each question, the correct
+             *     answers or the explanations, or a recording's transcript was out.
+             *     Whether they did read it is not known.
              */
-            keyReleased: boolean;
+            resultReleased: boolean;
             /**
              * Format: date-time
              * @description When a teacher let the answer count; `null` while it does not.
@@ -26403,14 +26405,14 @@ export interface operations {
         };
         responses: {
             /**
-             * @description Taken. `late` names the questions of this request whose late answer
-             *     is kept and does not count, those kept by an earlier request
-             *     included. `typedAfter` names those whose answer was not kept because
-             *     the device itself says it was typed after the deadline, as when the
-             *     assignment was closed early while the device was offline: the client
-             *     tells the student. A question in neither lost nothing: its answer
-             *     already counts, was accepted since, says nothing or is not on the
-             *     paper.
+             * @description Taken. `late` names the questions whose answer in this request is
+             *     kept for the teacher and does not count, whether this request or an
+             *     earlier one brought it. `notKept` names those whose answer neither
+             *     counts nor is kept: the device itself says it was typed after the
+             *     deadline, another late answer to the question arrived first, or it
+             *     does not fit the paper. The client tells the student of both. A
+             *     question in neither lost nothing: its answer already counts, or says
+             *     nothing.
              */
             200: {
                 headers: {
@@ -26420,7 +26422,7 @@ export interface operations {
                     "application/json": {
                         receivedAt: components["schemas"]["Timestamp"];
                         late: components["schemas"]["Uuid"][];
-                        typedAfter: components["schemas"]["Uuid"][];
+                        notKept: components["schemas"]["Uuid"][];
                     };
                 };
             };
@@ -26429,9 +26431,13 @@ export interface operations {
             /**
              * @description Nothing was kept.
              *     `DEADLINE_NOT_REACHED` — the time was extended meanwhile and the
-             *     paper is open: the client saves the answers with `saveAnswers`.
-             *     `details.deadlineAt` is the deadline as it stands.
+             *     paper is open, or the device's clock runs ahead: the client saves
+             *     the answers with `saveAnswers`. `details.deadlineAt` is the deadline
+             *     as it stands and `details.serverTime` the server's clock, which is
+             *     the one to count down on.
              *     `ATTEMPT_CLOSED` — the paper was handed in before its deadline.
+             *     `details.questionIds` names the questions whose answer in this
+             *     request is not the one handed in; the others lost nothing.
              *     `SESSION_SUPERSEDED` — the student went on with the paper in another
              *     tab or device, whose answers are the newer ones.
              *     `ATTEMPT_VOIDED` — the attempt no longer counts.
@@ -26601,8 +26607,10 @@ export interface operations {
              *
              *     `DEADLINE_NOT_REACHED` — `reason` was `timer_expired` while the
              *     attempt's deadline is still more than five seconds away, which
-             *     happens when the deadline moved after the client last saved.
-             *     `details.deadlineAt` is the deadline to wait for; nothing changed.
+             *     happens when the deadline moved after the client last saved, or when
+             *     the device's clock runs ahead. `details.deadlineAt` is the deadline
+             *     to wait for and `details.serverTime` the server's clock, which is the
+             *     one to count down on; nothing changed.
              */
             409: {
                 headers: {
