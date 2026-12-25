@@ -45,8 +45,8 @@ describe("sending late answers", () => {
   });
 
   it("answers which ones do not count, and says why nothing was kept", () => {
-    expect(answered("sendLateAnswers")({ receivedAt: at, late: [id] })).toBe(true);
-    expect(answered("sendLateAnswers")({ receivedAt: at, late: [] })).toBe(true);
+    expect(answered("sendLateAnswers")({ receivedAt: at, late: [id], typedAfter: [] })).toBe(true);
+    expect(answered("sendLateAnswers")({ receivedAt: at, late: [], typedAfter: [id] })).toBe(true);
     const refusal = op("sendLateAnswers").responses["409"].description as string;
     for (const code of ["DEADLINE_NOT_REACHED", "ATTEMPT_CLOSED", "SESSION_SUPERSEDED", "ATTEMPT_VOIDED"]) {
       expect(refusal).toContain(`\`${code}\``);

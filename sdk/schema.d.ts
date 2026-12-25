@@ -26405,9 +26405,12 @@ export interface operations {
             /**
              * @description Taken. `late` names the questions of this request whose late answer
              *     is kept and does not count, those kept by an earlier request
-             *     included. A question of the request that is not in it lost nothing:
-             *     its answer already counts, was accepted since, or was not kept for
-             *     one of the reasons above.
+             *     included. `typedAfter` names those whose answer was not kept because
+             *     the device itself says it was typed after the deadline, as when the
+             *     assignment was closed early while the device was offline: the client
+             *     tells the student. A question in neither lost nothing: its answer
+             *     already counts, was accepted since, says nothing or is not on the
+             *     paper.
              */
             200: {
                 headers: {
@@ -26417,6 +26420,7 @@ export interface operations {
                     "application/json": {
                         receivedAt: components["schemas"]["Timestamp"];
                         late: components["schemas"]["Uuid"][];
+                        typedAfter: components["schemas"]["Uuid"][];
                     };
                 };
             };
