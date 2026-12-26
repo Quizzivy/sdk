@@ -109,6 +109,28 @@ describe("accepting", () => {
   });
 });
 
+describe("marking an answer that may have changed", () => {
+  it("names the answer in all three places a teacher marks from", () => {
+    const review = jsonResponseSchema(op("getAttemptForReview"), 200) as Json;
+    for (const read of [review.properties.answers.additionalProperties, schemas.GradingQueueItem, schemas.QuestionAnswerRow]) {
+      expect(read.required).toContain("answerVersion");
+      expect(read.properties.answerVersion).toEqual({ $ref: "#/components/schemas/AnswerVersion" });
+    }
+  });
+
+  it("takes the name back, and a mark without one as before", () => {
+    const grade = body("gradeAttempt");
+    expect(grade({ items: [{ questionId: id, points: 1, answerVersion: 2 }] }), JSON.stringify(grade.errors)).toBe(true);
+    expect(grade({ items: [{ questionId: id, points: 1 }] })).toBe(true);
+    for (const answerVersion of [0, 1.5, "1", null]) expect(grade({ items: [{ questionId: id, points: 1, answerVersion }] })).toBe(false);
+  });
+
+  it("refuses a mark for an answer that no longer counts with a code the client knows", () => {
+    expect(op("gradeAttempt").responses["409"].description).toContain("`STALE_WRITE`");
+    expect(schemas.ErrorCode.enum).toContain("STALE_WRITE");
+  });
+});
+
 describe("what the student reads", () => {
   it("is their own words, when they arrived and whether they count", () => {
     const read = shape("ResultLateAnswer");

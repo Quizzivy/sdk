@@ -24,6 +24,7 @@ function item(): components["schemas"]["GradingQueueItem"] {
     type: "fill_blank",
     prompt: "Chọn từ",
     answer: { type: "text", value: "Câu trả lời" },
+    answerVersion: 1,
     points: 12345.67,
     score: null,
     comment: null,
@@ -102,6 +103,7 @@ test.each([
   ["missing null score", { ...item(), score: undefined }],
   ["missing null comment", { ...item(), comment: undefined }],
   ["bad question number", { ...item(), questionNumber: 0 }],
+  ["an answer without its version", { ...item(), answerVersion: undefined }],
   ["private account field", { ...item(), email: "private@example.com" }],
   ["flattened accepted answers", { ...item(), acceptedAnswers: ["secret"] }],
   [
