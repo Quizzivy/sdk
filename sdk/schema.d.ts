@@ -8744,7 +8744,9 @@ export interface components {
          * @description Which answer to the question counts now: 1 for the one the paper closed
          *     with, and 2 once a late answer took its place (`acceptLateAnswers`).
          *     `gradeAttempt` takes it back, so a mark is never stored on an answer
-         *     the teacher has not read.
+         *     the teacher has not read. It names a fixed answer only once the paper
+         *     is closed: while the paper is being taken, 1 is a draft that goes on
+         *     changing, so a client reads the answer again after that before it marks.
          */
         AnswerVersion: number;
         /** @description Complete filtered pending counts with a deterministic prefix of at most 200 saved answers. */
