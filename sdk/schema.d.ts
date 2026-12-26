@@ -22215,7 +22215,7 @@ export interface operations {
                         /** @description An `essay` with rubric criteria, one entry for each. */
                         criteria?: components["schemas"]["CriterionBand"][];
                         comment?: string | null;
-                        /** @description The `answerVersion` the marked answer was read with. */
+                        /** @description The `answerVersion` the marked answer was read with, or 1 for a question with no answer. */
                         answerVersion?: components["schemas"]["AnswerVersion"];
                     }[];
                 };
