@@ -3795,6 +3795,10 @@ export interface paths {
          *     `VALIDATION_FAILED` with `details` keyed by the question's id. The
          *     refusals are answered in this order: 409, then 422, then 400.
          *
+         *     An item that gives the `answerVersion` of the answer it marks is saved
+         *     only while that answer still counts. Without it the mark goes to the
+         *     answer that counts now, whichever the teacher read.
+         *
          *     An item for an `essay` takes a `band` when the question has no rubric
          *     criteria, or `criteria` naming every one of them, and no `points`: the
          *     server derives `manual_score = round(band × points ÷ 9, 2)`, with the
@@ -8736,6 +8740,13 @@ export interface components {
             error: components["schemas"]["ErrorDetail"];
             violations?: components["schemas"]["PublishValidationError"][];
         };
+        /**
+         * @description Which answer to the question counts now: 1 for the one the paper closed
+         *     with, and 2 once a late answer took its place (`acceptLateAnswers`).
+         *     `gradeAttempt` takes it back, so a mark is never stored on an answer
+         *     the teacher has not read.
+         */
+        AnswerVersion: number;
         /** @description Complete filtered pending counts with a deterministic prefix of at most 200 saved answers. */
         GradingQueue: {
             /** @description Only groups represented in items, in queue order; remaining counts each group's complete filtered work. */
@@ -8772,6 +8783,7 @@ export interface components {
             prompt: string;
             promptContent?: components["schemas"]["QuestionPromptContent"] | null;
             answer: components["schemas"]["Answer"];
+            answerVersion: components["schemas"]["AnswerVersion"];
             points: components["schemas"]["Points"];
             /**
              * Format: double
@@ -8812,6 +8824,7 @@ export interface components {
             attemptNo: number;
             /** @description Null when the student left it blank, or when it was removed under the retention policy; neither can be marked. */
             answer: components["schemas"]["Answer"] | null;
+            answerVersion: components["schemas"]["AnswerVersion"];
             /** @description Present and true when the answer was removed under the retention policy. */
             answerRemoved?: boolean;
             manualScore: components["schemas"]["Points"] | null;
@@ -21923,6 +21936,7 @@ export interface operations {
                         answers: {
                             [key: string]: {
                                 answer: components["schemas"]["Answer"] | null;
+                                answerVersion: components["schemas"]["AnswerVersion"];
                                 /** @description Present and true when the answer was removed under the retention policy; `answer` is then `null` and it cannot be graded. */
                                 answerRemoved?: boolean;
                                 autoScore?: components["schemas"]["Points"] | null;
@@ -22201,6 +22215,8 @@ export interface operations {
                         /** @description An `essay` with rubric criteria, one entry for each. */
                         criteria?: components["schemas"]["CriterionBand"][];
                         comment?: string | null;
+                        /** @description The `answerVersion` the marked answer was read with, or 1 for a question with no answer. */
+                        answerVersion?: components["schemas"]["AnswerVersion"];
                     }[];
                 };
             };
@@ -22221,7 +22237,9 @@ export interface operations {
              * @description `ATTEMPT_IN_PROGRESS` or `ATTEMPT_VOIDED` — nothing to grade yet, or
              *     nothing that counts. `ANSWER_REMOVED` — an item names an answer
              *     removed under the retention policy; `details.questionIds` lists them
-             *     and nothing was saved.
+             *     and nothing was saved. `STALE_WRITE` — another answer took the place
+             *     of the one an item was given for; `details.questionIds` lists them
+             *     and nothing was saved. Read the answers again.
              */
             409: {
                 headers: {
